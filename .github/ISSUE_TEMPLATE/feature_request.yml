@@ -1,0 +1,31 @@
+name: Solicitud de Mejora (Feature Request)
+description: Propón una mejora clínica, algorítmica o visual alineada al roadmap de TRIO MEDICAL SOFT.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área de impacto
+      options:
+        - Motor CART y Explicabilidad (XAI)
+        - Simulador / Cola / Entrenamiento en Vivo
+        - Lienzo SVG e Inspector Matemático
+        - Roadmap Post-MVP (FastAPI, Matriz 4x4, HL7 FHIR)
+        - Documentación y Gobernanza
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta y justificación clínica/técnica
+      description: Describe el problema que resuelve y cómo encaja con la arquitectura modular del proyecto.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación sugeridos
+      placeholder: |
+        - No rompe el modo offline zero-dependencies del MVP (si aplica al HTML)
+        - Preserva los pesos de severidad Manchester

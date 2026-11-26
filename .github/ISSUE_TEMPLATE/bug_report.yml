@@ -1,0 +1,47 @@
+name: Reporte de Error (Bug Report)
+description: Reporta un fallo clínico, matemático, visual (SVG) o de flujo en TRIO MEDICAL SOFT.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar un problema en **TRIO MEDICAL SOFT**.
+        Por favor, **no incluyas datos reales de pacientes (PHI/PII)**. Usa únicamente casos sintéticos.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Módulo afectado
+      options:
+        - CLINICAL_CONFIG
+        - DatasetModule
+        - CartEngine (Gini / Entropía / Pesos)
+        - TreeLayoutEngine
+        - SvgTreeRenderer (Árbol / Pulso / Pan & Zoom)
+        - AppController (Simular / Cola / Entrenar / CSV-JSON)
+        - Documentación / Repositorio
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+      description: Qué ocurrió y qué esperabas que ocurriera según docs/TRIO_MEDICAL_SOFT.md.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos para reproducir
+      description: Parámetros (Priorización Raíz ON/OFF, Gini/Entropía, max_depth, signos vitales o JSON sintético).
+      placeholder: |
+        1. Configurar Priorización Raíz = ON, Criterio = Gini, max_depth = 3
+        2. Seleccionar preset Hipoxemia Aguda
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador y Sistema Operativo
+      placeholder: "Ej. Chrome 130 / Linux"
