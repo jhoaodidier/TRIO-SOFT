@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRIO MEDICAL SOFT — Estación de Triaje Médico CART &amp; XAI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #060b14;
+      --bg-surface: #0b1322;
+      --bg-elevated: #111c31;
+      --bg-hover: #172540;
+      --border-subtle: #1f304d;
+      --border-strong: #354d73;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --focus-ring: #fde047;
+
+      --n1: #ef4444;
+      --n1-bg: #3b0d14;
+      --n1-text: #fecaca;
+      --n2: #f97316;
+      --n2-bg: #3d1808;
+      --n2-text: #fed7aa;
+      --n3: #f59e0b;
+      --n3-bg: #3a2305;
+      --n3-text: #fde68a;
+      --n4: #10b981;
+      --n4-bg: #072c22;
+      --n4-text: #a7f3d0;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      scrollbar-color: #475569 #0b1322;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed !important;
+      top: 12px;
+      left: 12px;
+      z-index: 200;
+      width: auto !important;
+      height: auto !important;
+      clip-path: none !important;
+      margin: 0 !important;
+      padding: 10px 16px !important;
+      border: 2px solid var(--focus-ring) !important;
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      color: var(--text-primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a, button, input, select, [tabindex]):focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Layout general de la estación */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 100dvh;
+    }
+
+    /* Barra superior de telemetría y control */
+    .topbar {
+      background: linear-gradient(180deg, #0c1629 0%, #09111f 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: #0f1f38;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .controls-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .switch-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      min-height: 40px;
+    }
+
+    .switch-label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .switch-hint {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="checkbox"][switch] {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: #334155;
+      border: 1px solid #64748b;
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    input[type="checkbox"][switch]::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f8fafc;
+      transition: transform 0.16s ease;
+    }
+
+    input[type="checkbox"][switch]:checked {
+      background: #0284c7;
+      border-color: var(--accent);
+    }
+
+    input[type="checkbox"][switch]:checked::before {
+      transform: translateX(20px);
+    }
+
+    .segmented-fieldset {
+      margin: 0;
+      padding: 4px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .segmented-fieldset legend {
+      float: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .segmented-option {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .segmented-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+    }
+
+    .segmented-option label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .segmented-option input[type="radio"]:checked + label {
+      background: #0c4a6e;
+      color: #f0f9ff;
+      border-color: var(--accent);
+    }
+
+    .segmented-option input[type="radio"]:focus-visible + label {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* KPIs en vivo */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-card.kpi-critical {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: linear-gradient(135deg, rgba(69, 10, 10, 0.55) 0%, var(--bg-surface) 100%);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .kpi-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Workspace principal: panel operativo + lienzo SVG */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 415px) 1fr;
+      min-height: 0;
+    }
+
+    .sidebar-panel {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 0;
+    }
+
+    /* Pestañas accesibles */
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #09111f;
+      padding: 0 8px;
+      gap: 4px;
+    }
+
+    .tablist [role="tab"] {
+      flex: 1 0 auto;
+      position: relative;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .tablist [role="tab"]:hover {
+      color: var(--text-primary);
+    }
+
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .tabpanels-stack {
+      display: grid;
+      min-height: 0;
+    }
+
+    [role="tabpanel"] {
+      grid-area: 1 / 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .tabpanel-inner {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-card h2, .section-card h3 {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    /* Botones reutilizables */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #16233b;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: #1e3050;
+    }
+
+    .btn-primary {
+      background: #0369a1;
+      border-color: var(--accent);
+      color: #f8fafc;
+    }
+
+    .btn-primary:hover {
+      background: #0284c7;
+    }
+
+    .btn-danger {
+      background: #450a0a;
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #7f1d1d;
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 9px;
+      font-size: 0.76rem;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .preset-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+    }
+
+    /* Controles fisiológicos y sliders */
+    .vital-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(31, 48, 77, 0.7);
+    }
+
+    .vital-group:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .vital-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vital-header label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
+    }
+
+    .status-normal { color: #34d399; background: rgba(16, 185, 129, 0.14); }
+    .status-limite { color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
+    .status-alerta { color: #fb923c; background: rgba(249, 115, 22, 0.16); }
+    .status-critico { color: #fca5a5; background: rgba(239, 68, 68, 0.22); }
+
+    .vital-controls {
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      font: inherit;
+      font-size: max(0.9rem, 1em);
+      min-height: 36px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #070d19;
+      color: var(--text-primary);
+    }
+
+    input:not([type="range"]):user-invalid,
+    select:user-invalid {
+      border-color: var(--n1);
+      background: #23090f;
+    }
+
+    /* Slider moderno con reglas separadas WebKit y Firefox */
+    input[type="range"] {
+      --slider-track-size: 0.55rem;
+      --slider-thumb-size: 1.2rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: #1e293b;
+      --slider-fill-color: #38bdf8;
+      --slider-thumb-color: #f8fafc;
+      --slider-direction: to right;
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%);
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2.25rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 1px solid #334155;
+      border-radius: var(--slider-track-radius);
+      background:
+        linear-gradient(
+          var(--slider-direction),
+          rgba(56, 189, 248, 0.85) var(--slider-progress),
+          transparent var(--slider-progress)
+        ),
+        var(--slider-gradient, var(--slider-track-color));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2 - 1px);
+      border: 2px solid #0ea5e9;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 1px solid #334155;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-gradient, var(--slider-track-color));
+    }
+
+    input[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: rgba(56, 189, 248, 0.72);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid #0ea5e9;
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Gradientes fisiológicos */
+    #range-spo2 {
+      --slider-gradient: linear-gradient(to right, #ef4444 0%, #ef4444 66%, #f97316 78%, #10b981 90%, #10b981 100%);
+    }
+
+    #range-fc {
+      --slider-gradient: linear-gradient(to right, #ef4444 0%, #f59e0b 15%, #10b981 25%, #10b981 42%, #f59e0b 54%, #ef4444 68%, #ef4444 100%);
+    }
+
+    #range-temp {
+      --slider-gradient: linear-gradient(to right, #ef4444 0%, #f97316 20%, #10b981 36%, #10b981 47%, #f59e0b 60%, #f97316 74%, #ef4444 100%);
+    }
+
+    /* Tarjeta de veredicto XAI */
+    .verdict-card {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 2px solid var(--border-strong);
+      background: #0d1628;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .verdict-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      border: 1px solid currentColor;
+    }
+
+    .verdict-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .verdict-protocol {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .xai-rule-box {
+      background: #070d19;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: #bae6fd;
+      word-break: break-word;
+    }
+
+    /* Cola de pacientes */
+    .occupancy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .occ-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #08101e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .occ-count {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+    }
+
+    .queue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .queue-item-btn {
+      width: 100%;
+      text-align: left;
+      background: #08101e;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font: inherit;
+    }
+
+    .queue-item-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .queue-item-btn.is-active {
+      border-color: var(--accent);
+      background: #0f233f;
+    }
+
+    .queue-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .queue-item-vitals {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Formulario de entrenamiento y tabla responsiva */
+    .train-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field-full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: 290px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: #070d19;
+      container-type: inline-size;
+    }
+
+    .dataset-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.76rem;
+    }
+
+    .dataset-table caption {
+      text-align: left;
+      padding: 7px 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: #0b1322;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dataset-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: #101b30;
+    }
+
+    .dataset-table th,
+    .dataset-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #162238;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .dataset-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #09111f;
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+
+    @container (width < 420px) {
+      .dataset-table,
+      .dataset-table thead,
+      .dataset-table tbody,
+      .dataset-table tr,
+      .dataset-table th,
+      .dataset-table td {
+        display: block;
+      }
+
+      .dataset-table thead {
+        display: none;
+      }
+
+      .dataset-table tr {
+        margin: 8px;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        background: #0b1322;
+      }
+
+      .dataset-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #132038;
+      }
+
+      .dataset-table {
+        --label-2: "SpO2";
+        --label-3: "FC";
+        --label-4: "Temp";
+        --label-5: "Dolor";
+        --label-6: "Clase";
+      }
+
+      .dataset-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--text-muted); }
+      .dataset-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--text-muted); }
+      .dataset-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: var(--text-muted); }
+      .dataset-table td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: var(--text-muted); }
+      .dataset-table td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; color: var(--text-muted); }
+    }
+
+    /* Área derecha: Lienzo SVG + barra paso a paso + inspector */
+    .canvas-stage {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background:
+        radial-gradient(circle at 75% 20%, rgba(14, 165, 233, 0.08), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(239, 68, 68, 0.06), transparent 40%),
+        #050911;
+      min-height: 540px;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 19, 34, 0.92);
+      z-index: 5;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-indicator {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: #070d19;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .svg-viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 480px;
+      overflow: hidden;
+    }
+
+    #tree-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #tree-svg.is-panning {
+      cursor: grabbing;
+    }
+
+    .tree-node {
+      cursor: pointer;
+    }
+
+    .tree-node:focus-visible .node-box {
+      stroke: var(--focus-ring);
+      stroke-width: 3;
+    }
+
+    /* Inspector matemático flotante */
+    .inspector-card {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: min(335px, calc(100% - 28px));
+      background: rgba(11, 19, 34, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      z-index: 10;
+    }
+
+    .inspector-card[hidden] {
+      display: none;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-header h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .inspector-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 0.77rem;
+    }
+
+    .inspector-metric {
+      background: #070d19;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+    }
+
+    .inspector-metric span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .inspector-metric strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1e293b;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dist-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 0.74rem;
+    }
+
+    .dist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .toast-status {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      border: 1px solid var(--border-strong);
+      background: #0f1f38;
+      color: var(--text-primary);
+    }
+
+    .toast-status.is-error {
+      border-color: var(--n1);
+      background: var(--n1-bg);
+      color: var(--n1-text);
+    }
+
+    .toast-status[hidden] {
+      display: none;
+    }
+
+    /* Diálogo nativo accesible */
+    dialog {
+      max-width: min(640px, calc(100vw - 32px));
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    dialog[open] {
+      display: block;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(3, 7, 18, 0.78);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialog-body h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-panel {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .svg-viewport-wrap {
+        min-height: 440px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <!-- Barra superior de control y telemetría -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M2 12h4l2.5-6 4 12 3-7 2 1H22" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-title-wrap">
+            <h1 id="main-heading" tabindex="-1">TRIO MEDICAL SOFT</h1>
+            <p class="brand-subtitle">Grupo G2 · Triaje Médico de Urgencias (CART Sensible al Costo &amp; XAI)</p>
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <div class="switch-card">
+            <input type="checkbox" id="root-priority-switch" switch checked aria-describedby="root-priority-desc">
+            <label for="root-priority-switch" class="switch-label">
+              Priorización Alto Riesgo (Raíz)
+              <span id="root-priority-desc" class="switch-hint">Pesos Manchester + 1.38× en d=0</span>
+            </label>
+          </div>
+
+          <fieldset class="segmented-fieldset">
+            <legend>Impureza</legend>
+            <div class="segmented-option">
+              <input type="radio" name="criterion" id="crit-gini" value="gini" checked>
+              <label for="crit-gini">Gini</label>
+            </div>
+            <div class="segmented-option">
+              <input type="radio" name="criterion" id="crit-entropy" value="entropy">
+              <label for="crit-entropy">Entropía</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="segmented-fieldset">
+            <legend>Profundidad</legend>
+            <div class="segmented-option">
+              <input type="radio" name="max-depth" id="depth-2" value="2">
+              <label for="depth-2">2</label>
+            </div>
+            <div class="segmented-option">
+              <input type="radio" name="max-depth" id="depth-3" value="3">
+              <label for="depth-3">3</label>
+            </div>
+            <div class="segmented-option">
+              <input type="radio" name="max-depth" id="depth-4" value="4" checked>
+              <label for="depth-4">4</label>
+            </div>
+            <div class="segmented-option">
+              <input type="radio" name="max-depth" id="depth-5" value="5">
+              <label for="depth-5">5</label>
+            </div>
+          </fieldset>
+
+          <button type="button" class="btn" id="open-guide-btn">Guía G2</button>
+        </div>
+      </div>
+
+      <!-- KPIs Clínicos en vivo -->
+      <div class="kpi-grid" aria-live="polite">
+        <div class="kpi-card kpi-critical">
+          <span class="kpi-label">Sensibilidad UCI (%)</span>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-uci-sens">--</strong>
+            <span class="kpi-tag" id="kpi-uci-counts">--</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Profundidad Media UCI</span>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-uci-depth">--</strong>
+            <span class="kpi-tag" id="kpi-root-feature">Raíz: --</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Precisión Global (%)</span>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-global-acc">--</strong>
+            <span class="kpi-tag" id="kpi-model-mode">--</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total de Muestras</span>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-total-samples">--</strong>
+            <span class="kpi-tag" id="kpi-user-added">0 agregadas</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Panel operativo izquierdo (3 pestañas) -->
+      <aside class="sidebar-panel" aria-label="Panel operativo clínico">
+        <div class="tablist" focusgroup="tablist nomemory" aria-label="Modos de operación">
+          <button type="button" role="tab" id="tab-simular" aria-selected="true" focusgroupstart>Simular</button>
+          <button type="button" role="tab" id="tab-cola" aria-selected="false">Cola</button>
+          <button type="button" role="tab" id="tab-entrenar" aria-selected="false">Entrenar</button>
+        </div>
+
+        <div class="tabpanels-stack">
+          <!-- Pestaña 1: Simular -->
+          <section role="tabpanel" id="panel-simular" aria-labelledby="tab-simular" tabindex="0">
+            <div class="tabpanel-inner">
+              <div class="section-card">
+                <h2>Presets Clínicos (1 clic)</h2>
+                <div class="presets-grid" id="presets-container"></div>
+              </div>
+
+              <div class="section-card">
+                <h2>Signos Vitales del Paciente</h2>
+
+                <!-- SpO2 -->
+                <div class="vital-group">
+                  <div class="vital-header">
+                    <label for="range-spo2">Saturación O₂ (%)</label>
+                    <span class="status-badge" id="status-spo2">--</span>
+                  </div>
+                  <div class="vital-controls">
+                    <input type="range" id="range-spo2" min="70" max="100" step="1" value="86">
+                    <input type="number" id="num-spo2" aria-label="Valor numérico de Saturación O2" min="70" max="100" step="1" value="86">
+                  </div>
+                </div>
+
+                <!-- FC -->
+                <div class="vital-group">
+                  <div class="vital-header">
+                    <label for="range-fc">Frecuencia cardíaca (lpm)</label>
+                    <span class="status-badge" id="status-fc">--</span>
+                  </div>
+                  <div class="vital-controls">
+                    <input type="range" id="range-fc" min="35" max="190" step="1" value="124">
+                    <input type="number" id="num-fc" aria-label="Valor numérico de Frecuencia cardíaca" min="35" max="190" step="1" value="124">
+                  </div>
+                </div>
+
+                <!-- Temperatura -->
+                <div class="vital-group">
+                  <div class="vital-header">
+                    <label for="range-temp">Temperatura (°C)</label>
+                    <span class="status-badge" id="status-temp">--</span>
+                  </div>
+                  <div class="vital-controls">
+                    <input type="range" id="range-temp" min="34.0" max="41.5" step="0.1" value="37.2">
+                    <input type="number" id="num-temp" aria-label="Valor numérico de Temperatura" min="34.0" max="41.5" step="0.1" value="37.2">
+                  </div>
+                </div>
+
+                <!-- Dolor torácico -->
+                <div class="vital-group">
+                  <div class="vital-header">
+                    <span class="vital-title" id="dolor-legend">Dolor torácico</span>
+                    <span class="status-badge" id="status-dolor">--</span>
+                  </div>
+                  <fieldset class="segmented-fieldset" aria-labelledby="dolor-legend">
+                    <legend class="visually-hidden">Dolor torácico</legend>
+                    <div class="segmented-option">
+                      <input type="radio" name="sim-dolor" id="sim-dolor-0" value="0" checked>
+                      <label for="sim-dolor-0">No (0)</label>
+                    </div>
+                    <div class="segmented-option">
+                      <input type="radio" name="sim-dolor" id="sim-dolor-1" value="1">
+                      <label for="sim-dolor-1">Sí (1 · Bandera roja)</label>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-primary" id="btn-enqueue-current">Enviar a Cola</button>
+                  <button type="button" class="btn" id="btn-replay-trace">Reproducir Ruta</button>
+                </div>
+              </div>
+
+              <!-- Tarjeta de Veredicto y XAI -->
+              <article class="verdict-card" id="verdict-card" aria-live="polite">
+                <div class="verdict-header">
+                  <span class="verdict-pill" id="verdict-pill">--</span>
+                  <span class="verdict-meta" id="verdict-depth-meta">--</span>
+                </div>
+                <p class="verdict-protocol" id="verdict-protocol">--</p>
+                <div class="xai-rule-box" id="xai-rule-text">--</div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Pestaña 2: Cola -->
+          <section role="tabpanel" id="panel-cola" aria-labelledby="tab-cola" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div class="section-card">
+                <h2>Control de Cola de Urgencias</h2>
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-primary" id="btn-wave-5">Oleada Aleatoria (+5)</button>
+                  <button type="button" class="btn" id="btn-run-queue">Ejecutar Cola</button>
+                  <button type="button" class="btn" id="btn-export-csv">Exportar CSV</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="btn-clear-queue">Limpiar</button>
+                </div>
+                <div class="occupancy-grid" id="occupancy-counters" aria-live="polite"></div>
+              </div>
+
+              <div class="section-card">
+                <h2>Pacientes en Cola (clic para inspeccionar ruta)</h2>
+                <ul class="queue-list" id="queue-list"></ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pestaña 3: Entrenar -->
+          <section role="tabpanel" id="panel-entrenar" aria-labelledby="tab-entrenar" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div class="section-card">
+                <h2>Inyectar Caso Clínico Etiquetado</h2>
+                <form id="train-form" class="train-form" aria-label="Formulario de aprendizaje en vivo">
+                  <div class="form-field">
+                    <label for="train-spo2">SpO₂ (%)</label>
+                    <input type="number" id="train-spo2" name="spo2" min="50" max="100" step="1" value="88" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="train-fc">FC (lpm)</label>
+                    <input type="number" id="train-fc" name="fc" min="20" max="240" step="1" value="132" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="train-temp">Temp (°C)</label>
+                    <input type="number" id="train-temp" name="temp" min="30.0" max="43.0" step="0.1" value="37.4" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="train-dolor">Dolor torácico</label>
+                    <select id="train-dolor" name="dolor">
+                      <option value="0">0 — No</option>
+                      <option value="1">1 — Sí</option>
+                    </select>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <label for="train-label">Clase Manchester</label>
+                    <select id="train-label" name="label">
+                      <option value="UCI inmediata">UCI inmediata (Nivel 1)</option>
+                      <option value="Observación">Observación (Nivel 2)</option>
+                      <option value="Consulta general">Consulta general (Nivel 3)</option>
+                      <option value="Alta domiciliaria">Alta domiciliaria (Nivel 4)</option>
+                    </select>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <button type="submit" class="btn btn-primary">Agregar y Reentrenar Árbol</button>
+                  </div>
+                </form>
+                <div class="toast-status" id="train-feedback" role="status" aria-live="polite" hidden></div>
+              </div>
+
+              <div class="section-card">
+                <h2>Dataset Clínico Activo &amp; Portabilidad JSON</h2>
+                <div class="inline-actions">
+                  <button type="button" class="btn btn-sm" id="btn-restore-dataset">Restaurar Base (180)</button>
+                  <button type="button" class="btn btn-sm" id="btn-export-json">Exportar JSON</button>
+                  <label for="import-json-input" class="btn btn-sm">Importar JSON</label>
+                  <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden">
+                </div>
+
+                <div tabindex="0" role="region" aria-labelledby="dataset-table-caption" class="table-wrapper">
+                  <table class="dataset-table">
+                    <caption id="dataset-table-caption">Registros del conjunto activo (últimos agregados arriba)</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">SpO₂</th>
+                        <th scope="col">FC</th>
+                        <th scope="col">Temp</th>
+                        <th scope="col">Dolor</th>
+                        <th scope="col">Clase</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dataset-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Lienzo SVG Interactivo -->
+      <section class="canvas-stage" aria-label="Visualización interactiva del árbol CART">
+        <div class="stage-toolbar">
+          <div class="toolbar-group" role="group" aria-label="Control de recorrido paso a paso">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-play-pause">Pausar</button>
+            <button type="button" class="btn btn-sm" id="btn-step-prev">Anterior</button>
+            <button type="button" class="btn btn-sm" id="btn-step-next">Siguiente</button>
+            <button type="button" class="btn btn-sm" id="btn-step-reset">Reiniciar</button>
+            <span class="step-indicator" id="step-indicator">Paso 0 / 0</span>
+          </div>
+
+          <div class="toolbar-group">
+            <fieldset class="segmented-fieldset">
+              <legend>Velocidad</legend>
+              <div class="segmented-option">
+                <input type="radio" name="anim-speed" id="spd-07" value="0.7">
+                <label for="spd-07">0.7×</label>
+              </div>
+              <div class="segmented-option">
+                <input type="radio" name="anim-speed" id="spd-1" value="1" checked>
+                <label for="spd-1">1×</label>
+              </div>
+              <div class="segmented-option">
+                <input type="radio" name="anim-speed" id="spd-2" value="2">
+                <label for="spd-2">2×</label>
+              </div>
+            </fieldset>
+
+            <button type="button" class="btn btn-sm" id="btn-zoom-out" aria-label="Alejar árbol">−</button>
+            <button type="button" class="btn btn-sm" id="btn-zoom-in" aria-label="Acercar árbol">+</button>
+            <button type="button" class="btn btn-sm" id="btn-fit-tree">Centrar Árbol</button>
+          </div>
+        </div>
+
+        <div class="svg-viewport-wrap" id="svg-viewport-wrap">
+          <svg id="tree-svg" role="img" aria-label="Árbol de decisión CART de triaje médico">
+            <title>Árbol de Decisión CART — TRIO MEDICAL SOFT</title>
+            <defs>
+              <filter id="active-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g id="tree-viewport"></g>
+          </svg>
+
+          <!-- Inspector Matemático de Nodos -->
+          <aside class="inspector-card" id="node-inspector" aria-label="Inspector matemático del nodo" hidden>
+            <div class="inspector-header">
+              <h3 id="insp-title">Nodo N0</h3>
+              <button type="button" class="btn btn-sm" id="insp-close-btn" aria-label="Cerrar inspector">Cerrar</button>
+            </div>
+            <div class="inspector-metrics" id="insp-metrics"></div>
+            <div class="stacked-bar" id="insp-stacked-bar" aria-label="Distribución proporcional de clases"></div>
+            <ul class="dist-list" id="insp-dist-list"></ul>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Diálogo nativo de Guía Rápida G2 -->
+  <dialog id="guide-dialog" closedby="any" aria-labelledby="guide-dialog-title">
+    <div class="dialog-body">
+      <h1 id="guide-dialog-title">Guía Rápida de Demostración (Grupo G2)</h1>
+      <p><strong>1. Priorización en el Nodo Raíz:</strong> Con el interruptor en <strong>ON</strong>, los pesos clínicos Manchester (14.0× para UCI) y el multiplicador 1.38× en profundidad 0 fuerzan a que <code>SpO₂</code> o <code>Dolor torácico</code> encabecen la evaluación, reduciendo la <em>Profundidad Media UCI</em> y garantizando 100% de sensibilidad crítica. Cambia a <strong>OFF</strong> para comparar contra un CART estándar dominado por <code>Temperatura</code>.</p>
+      <p><strong>2. Simulación y XAI:</strong> Usa los 4 presets clínicos o ajusta los signos vitales en tiempo real; inspecciona la regla auditable (<code>SI ... Y ...</code>) y recorre paso a paso el pulso luminoso sobre el árbol SVG.</p>
+      <p><strong>3. Cola y Aprendizaje en Vivo:</strong> Genera oleadas en <strong>Cola</strong> para medir ocupación hospitalaria y exportar CSV; inyecta nuevos casos en <strong>Entrenar</strong> o importa/exporta datasets JSON.</p>
+      <div class="dialog-footer">
+        <form method="dialog">
+          <button type="submit" class="btn btn-primary" autofocus>Entendido</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function (globalScope) {
+      "use strict";
+
+      /* =====================================================================
+       * 1. CLINICAL_CONFIG: Metadatos clínicos, pesos Manchester y presets
+       * ===================================================================== */
+      const CLINICAL_CONFIG = {
+        rootSafetyMultiplier: 1.38,
+        classOrder: [
+          "UCI inmediata",
+          "Observación",
+          "Consulta general",
+          "Alta domiciliaria"
+        ],
+        classes: {
+          "UCI inmediata": {
+            level: 1,
+            short: "N1",
+            color: "#EF4444",
+            bg: "#3b0d14",
+            text: "#fecaca",
+            weight: 14.0,
+            icon: "▲",
+            protocol: "Activar Código Rojo: traslado inmediato a box de reanimación/UCI, soporte ventilatorio y monitoreo hemodinámico continuo."
+          },
+          "Observación": {
+            level: 2,
+            short: "N2",
+            color: "#F97316",
+            bg: "#3d1808",
+            text: "#fed7aa",
+            weight: 4.5,
+            icon: "◆",
+            protocol: "Ingreso prioritario a sala de observación (< 10 min), monitoreo multiparámetro continuo, acceso venoso y ECG."
+          },
+          "Consulta general": {
+            level: 3,
+            short: "N3",
+            color: "#F59E0B",
+            bg: "#3a2305",
+            text: "#fde68a",
+            weight: 1.5,
+            icon: "●",
+            protocol: "Evaluación médica estándar en consultorio de urgencias (< 60 min) con control periódico de signos vitales."
+          },
+          "Alta domiciliaria": {
+            level: 4,
+            short: "N4",
+            color: "#10B981",
+            bg: "#072c22",
+            text: "#a7f3d0",
+            weight: 1.0,
+            icon: "✓",
+            protocol: "Manejo ambulatorio sintomático con entrega de pautas escritas de signos de alarma domiciliaria y control externo."
+          }
+        },
+        features: {
+          spo2: {
+            key: "spo2",
+            label: "Saturación O₂",
+            shortLabel: "SpO₂",
+            unit: "%",
+            min: 70,
+            max: 100,
+            step: 1,
+            isRootHighRisk: true,
+            assess(val) {
+              if (val <= 90) return { level: "critico", label: "▲ Crítico", css: "status-critico" };
+              if (val <= 93) return { level: "alerta", label: "◆ Alerta", css: "status-alerta" };
+              if (val <= 95) return { level: "limite", label: "● Límite", css: "status-limite" };
+              return { level: "normal", label: "✓ Normal", css: "status-normal" };
+            }
+          },
+          fc: {
+            key: "fc",
+            label: "Frecuencia cardíaca",
+            shortLabel: "FC",
+            unit: "lpm",
+            min: 35,
+            max: 190,
+            step: 1,
+            isRootHighRisk: false,
+            assess(val) {
+              if (val < 45 || val > 130) return { level: "critico", label: "▲ Crítico", css: "status-critico" };
+              if (val < 50 || val > 110) return { level: "alerta", label: "◆ Alerta", css: "status-alerta" };
+              if (val < 60 || val > 100) return { level: "limite", label: "● Límite", css: "status-limite" };
+              return { level: "normal", label: "✓ Normal", css: "status-normal" };
+            }
+          },
+          temp: {
+            key: "temp",
+            label: "Temperatura",
+            shortLabel: "Temp",
+            unit: "°C",
+            min: 34.0,
+            max: 41.5,
+            step: 0.1,
+            isRootHighRisk: false,
+            assess(val) {
+              if (val < 35.0 || val >= 39.5) return { level: "critico", label: "▲ Crítico", css: "status-critico" };
+              if (val < 35.8 || val >= 38.5) return { level: "alerta", label: "◆ Alerta", css: "status-alerta" };
+              if (val < 36.2 || val >= 37.6) return { level: "limite", label: "● Límite", css: "status-limite" };
+              return { level: "normal", label: "✓ Normal", css: "status-normal" };
+            }
+          },
+          dolor: {
+            key: "dolor",
+            label: "Dolor torácico",
+            shortLabel: "Dolor",
+            unit: "",
+            min: 0,
+            max: 1,
+            step: 1,
+            isRootHighRisk: true,
+            assess(val) {
+              if (Number(val) === 1) return { level: "critico", label: "▲ Bandera roja", css: "status-critico" };
+              return { level: "normal", label: "✓ Ausente", css: "status-normal" };
+            }
+          }
+        },
+        presets: [
+          {
+            id: "hipoxemia",
+            name: "Hipoxemia Aguda",
+            icon: "▲",
+            vitals: { spo2: 86, fc: 124, temp: 37.2, dolor: 0 }
+          },
+          {
+            id: "dolor",
+            name: "Dolor Torácico",
+            icon: "▲",
+            vitals: { spo2: 94, fc: 122, temp: 36.9, dolor: 1 }
+          },
+          {
+            id: "sepsis",
+            name: "Sepsis / Fiebre",
+            icon: "◆",
+            vitals: { spo2: 93, fc: 116, temp: 39.2, dolor: 0 }
+          },
+          {
+            id: "leve",
+            name: "Cuadro Leve",
+            icon: "✓",
+            vitals: { spo2: 98, fc: 74, temp: 36.8, dolor: 0 }
+          }
+        ]
+      };
+
+      /* =====================================================================
+       * 2. DatasetModule: Generador determinista Mulberry32 (180 casos) y JSON
+       * ===================================================================== */
+      const DatasetModule = (function () {
+        let waveCounter = 1;
+
+        function mulberry32(seed) {
+          let a = seed >>> 0;
+          return function () {
+            a |= 0;
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        function randInt(rng, min, max) {
+          return Math.floor(rng() * (max - min + 1)) + min;
+        }
+
+        function randFloat1(rng, min, max) {
+          return Math.round((min + rng() * (max - min)) * 10) / 10;
+        }
+
+        function generateBaseDataset(seed = 202602) {
+          const rng = mulberry32(seed);
+          const rows = [];
+
+          // 30 UCI inmediata (16.7%)
+          rows.push({
+            id: "BASE-001",
+            spo2: 86,
+            fc: 124,
+            temp: 37.2,
+            dolor: 0,
+            label: "UCI inmediata",
+            isUserAdded: false
+          });
+
+          for (let i = 0; i < 18; i++) {
+            const tempMode = i % 3;
+            const temp = tempMode === 0
+              ? randFloat1(rng, 36.3, 37.4)
+              : (tempMode === 1 ? randFloat1(rng, 38.1, 40.3) : randFloat1(rng, 34.4, 35.4));
+            rows.push({
+              id: "",
+              spo2: randInt(rng, 73, 90),
+              fc: i % 5 === 0 ? randInt(rng, 38, 44) : randInt(rng, 114, 168),
+              temp,
+              dolor: i % 4 === 0 ? 1 : 0,
+              label: "UCI inmediata",
+              isUserAdded: false
+            });
+          }
+
+          for (let i = 0; i < 11; i++) {
+            rows.push({
+              id: "",
+              spo2: randInt(rng, 91, 96),
+              fc: randInt(rng, 114, 160),
+              temp: i % 2 === 0 ? randFloat1(rng, 36.4, 37.4) : randFloat1(rng, 37.6, 38.6),
+              dolor: 1,
+              label: "UCI inmediata",
+              isUserAdded: false
+            });
+          }
+
+          // 40 Observación (22.2%)
+          for (let i = 0; i < 40; i++) {
+            if (i < 30) {
+              rows.push({
+                id: "",
+                spo2: randInt(rng, 91, 95),
+                fc: randInt(rng, 106, 129),
+                temp: randFloat1(rng, 38.6, 39.7),
+                dolor: 0,
+                label: "Observación",
+                isUserAdded: false
+              });
+            } else if (i < 35) {
+              rows.push({
+                id: "",
+                spo2: randInt(rng, 96, 99),
+                fc: randInt(rng, 72, 98),
+                temp: randFloat1(rng, 36.5, 37.3),
+                dolor: 1,
+                label: "Observación",
+                isUserAdded: false
+              });
+            } else {
+              rows.push({
+                id: "",
+                spo2: randInt(rng, 92, 95),
+                fc: randInt(rng, 110, 128),
+                temp: randFloat1(rng, 36.6, 37.4),
+                dolor: 0,
+                label: "Observación",
+                isUserAdded: false
+              });
+            }
+          }
+
+          // 50 Consulta general (27.8%) incluyendo 2 casos limítrofes
+          for (let i = 0; i < 50; i++) {
+            if (i >= 48) {
+              rows.push({
+                id: "",
+                spo2: 96,
+                fc: 103,
+                temp: 38.6,
+                dolor: 0,
+                label: "Consulta general",
+                isUserAdded: false
+              });
+            } else {
+              rows.push({
+                id: "",
+                spo2: randInt(rng, 95, 99),
+                fc: randInt(rng, 78, 102),
+                temp: randFloat1(rng, 37.6, 38.5),
+                dolor: 0,
+                label: "Consulta general",
+                isUserAdded: false
+              });
+            }
+          }
+
+          // 60 Alta domiciliaria (33.3%) incluyendo 1 caso limítrofe
+          for (let i = 0; i < 60; i++) {
+            if (i === 59) {
+              rows.push({
+                id: "",
+                spo2: 97,
+                fc: 78,
+                temp: 37.6,
+                dolor: 0,
+                label: "Alta domiciliaria",
+                isUserAdded: false
+              });
+            } else {
+              rows.push({
+                id: "",
+                spo2: randInt(rng, 96, 100),
+                fc: randInt(rng, 60, 90),
+                temp: randFloat1(rng, 36.2, 37.4),
+                dolor: 0,
+                label: "Alta domiciliaria",
+                isUserAdded: false
+              });
+            }
+          }
+
+          rows.forEach((row, idx) => {
+            if (idx > 0) {
+              row.id = `BASE-${String(idx + 1).padStart(3, "0")}`;
+            }
+          });
+          return rows;
+        }
+
+        function generateWave(count = 5) {
+          const rng = mulberry32(900100 + waveCounter * 7919);
+          waveCounter += 1;
+          const patients = [];
+          for (let i = 0; i < count; i++) {
+            const roll = rng();
+            let vitals;
+            if (roll < 0.24) {
+              vitals = {
+                spo2: randInt(rng, 78, 90),
+                fc: randInt(rng, 118, 152),
+                temp: randFloat1(rng, 36.4, 39.2),
+                dolor: rng() > 0.5 ? 1 : 0
+              };
+            } else if (roll < 0.42) {
+              vitals = {
+                spo2: randInt(rng, 92, 96),
+                fc: randInt(rng, 116, 144),
+                temp: randFloat1(rng, 36.6, 37.8),
+                dolor: 1
+              };
+            } else if (roll < 0.68) {
+              vitals = {
+                spo2: randInt(rng, 92, 95),
+                fc: randInt(rng, 106, 126),
+                temp: randFloat1(rng, 38.6, 39.7),
+                dolor: 0
+              };
+            } else {
+              vitals = {
+                spo2: randInt(rng, 96, 100),
+                fc: randInt(rng, 64, 96),
+                temp: randFloat1(rng, 36.4, 38.2),
+                dolor: 0
+              };
+            }
+            patients.push(vitals);
+          }
+          return patients;
+        }
+
+        function validateDatasetJson(raw) {
+          if (!Array.isArray(raw)) {
+            return { ok: false, error: "El JSON debe ser un arreglo de registros clínicos." };
+          }
+          if (raw.length < 4) {
+            return { ok: false, error: "Se requieren al menos 4 registros en el arreglo JSON." };
+          }
+          const allowedLabels = new Set(CLINICAL_CONFIG.classOrder);
+          const sanitized = [];
+          for (let i = 0; i < raw.length; i++) {
+            const item = raw[i];
+            if (!item || typeof item !== "object" || Array.isArray(item)) {
+              return { ok: false, error: `Registro #${i + 1}: formato de objeto inválido.` };
+            }
+            const spo2 = Number(item.spo2);
+            const fc = Number(item.fc);
+            const temp = Number(item.temp);
+            const dolor = Number(item.dolor);
+            const label = typeof item.label === "string" ? item.label.trim() : "";
+
+            if (!Number.isFinite(spo2) || spo2 < 50 || spo2 > 100) {
+              return { ok: false, error: `Registro #${i + 1}: spo2 debe estar entre 50 y 100.` };
+            }
+            if (!Number.isFinite(fc) || fc < 20 || fc > 240) {
+              return { ok: false, error: `Registro #${i + 1}: fc debe estar entre 20 y 240.` };
+            }
+            if (!Number.isFinite(temp) || temp < 30 || temp > 43) {
+              return { ok: false, error: `Registro #${i + 1}: temp debe estar entre 30 y 43.` };
+            }
+            if (dolor !== 0 && dolor !== 1) {
+              return { ok: false, error: `Registro #${i + 1}: dolor debe ser exactamente 0 o 1.` };
+            }
+            if (!allowedLabels.has(label)) {
+              return {
+                ok: false,
+                error: `Registro #${i + 1}: etiqueta "${label}" inválida. Permitidas: ${CLINICAL_CONFIG.classOrder.join(", ")}.`
+              };
+            }
+            sanitized.push({
+              id: typeof item.id === "string" && item.id.trim() ? item.id.trim().slice(0, 32) : `IMP-${String(i + 1).padStart(3, "0")}`,
+              spo2: Math.round(spo2),
+              fc: Math.round(fc),
+              temp: Math.round(temp * 10) / 10,
+              dolor,
+              label,
+              isUserAdded: Boolean(item.isUserAdded)
+            });
+          }
+          return { ok: true, records: sanitized };
+        }
+
+        return {
+          mulberry32,
+          generateBaseDataset,
+          generateWave,
+          validateDatasetJson
+        };
+      })();
+
+      /* =====================================================================
+       * 3. CartEngine: Motor CART real (Gini/Entropía, pesos, traza XAI)
+       * ===================================================================== */
+      const CartEngine = (function () {
+        const FEATURES = ["spo2", "fc", "temp", "dolor"];
+
+        function getClassWeight(label, costSensitive) {
+          return costSensitive ? CLINICAL_CONFIG.classes[label].weight : 1.0;
+        }
+
+        function computeCounts(samples) {
+          const counts = {};
+          for (const cls of CLINICAL_CONFIG.classOrder) {
+            counts[cls] = 0;
+          }
+          for (const sample of samples) {
+            counts[sample.label] += 1;
+          }
+          return counts;
+        }
+
+        function computeWeightedMass(counts, costSensitive) {
+          let mass = 0;
+          for (const cls of CLINICAL_CONFIG.classOrder) {
+            mass += counts[cls] * getClassWeight(cls, costSensitive);
+          }
+          return mass;
+        }
+
+        function computeImpurity(counts, criterion, costSensitive) {
+          const total = computeWeightedMass(counts, costSensitive);
+          if (total <= 0) return 0;
+          if (criterion === "gini") {
+            let sumSq = 0;
+            for (const cls of CLINICAL_CONFIG.classOrder) {
+              const p = (counts[cls] * getClassWeight(cls, costSensitive)) / total;
+              sumSq += p * p;
+            }
+            return 1 - sumSq;
+          }
+          let entropy = 0;
+          for (const cls of CLINICAL_CONFIG.classOrder) {
+            const p = (counts[cls] * getClassWeight(cls, costSensitive)) / total;
+            if (p > 0) {
+              entropy -= p * Math.log2(p);
+            }
+          }
+          return entropy;
+        }
+
+        function pickPrediction(counts, costSensitive) {
+          let bestClass = CLINICAL_CONFIG.classOrder[0];
+          let bestScore = -1;
+          for (const cls of CLINICAL_CONFIG.classOrder) {
+            const score = counts[cls] * getClassWeight(cls, costSensitive);
+            if (score > bestScore) {
+              bestScore = score;
+              bestClass = cls;
+            }
+          }
+          return bestClass;
+        }
+
+        function assignBreadthFirstIds(root) {
+          const queue = [root];
+          let idx = 0;
+          while (queue.length > 0) {
+            const node = queue.shift();
+            node.id = `N${idx}`;
+            idx += 1;
+            if (!node.isLeaf) {
+              queue.push(node.left, node.right);
+            }
+          }
+        }
+
+        function train(dataset, options = {}) {
+          const criterion = options.criterion === "entropy" ? "entropy" : "gini";
+          const maxDepth = Math.min(5, Math.max(2, Number(options.maxDepth) || 4));
+          const rootPrioritization = options.rootPrioritization !== false;
+
+          function buildNode(samples, depth) {
+            const counts = computeCounts(samples);
+            const impurity = computeImpurity(counts, criterion, rootPrioritization);
+            const prediction = pickPrediction(counts, rootPrioritization);
+            const activeClasses = CLINICAL_CONFIG.classOrder.filter((c) => counts[c] > 0).length;
+
+            if (depth >= maxDepth || activeClasses <= 1 || samples.length < 4) {
+              return {
+                id: "",
+                isLeaf: true,
+                depth,
+                feature: null,
+                threshold: null,
+                impurity,
+                rawGain: 0,
+                gain: 0,
+                multiplier: 1.0,
+                prediction,
+                n: samples.length,
+                counts,
+                left: null,
+                right: null
+              };
+            }
+
+            const totalMass = computeWeightedMass(counts, rootPrioritization);
+            let bestSplit = null;
+
+            for (const feat of FEATURES) {
+              let thresholds = [];
+              if (feat === "dolor") {
+                thresholds = [0.5];
+              } else {
+                const uniqueSorted = Array.from(new Set(samples.map((s) => s[feat]))).sort((a, b) => a - b);
+                for (let i = 0; i < uniqueSorted.length - 1; i++) {
+                  thresholds.push(Math.round(((uniqueSorted[i] + uniqueSorted[i + 1]) / 2) * 100) / 100);
+                }
+              }
+
+              for (const thr of thresholds) {
+                const leftSamples = [];
+                const rightSamples = [];
+                for (const s of samples) {
+                  if (s[feat] <= thr) leftSamples.push(s);
+                  else rightSamples.push(s);
+                }
+                if (leftSamples.length < 2 || rightSamples.length < 2) continue;
+
+                const leftCounts = computeCounts(leftSamples);
+                const rightCounts = computeCounts(rightSamples);
+                const leftMass = computeWeightedMass(leftCounts, rootPrioritization);
+                const rightMass = computeWeightedMass(rightCounts, rootPrioritization);
+
+                const weightedChildImp =
+                  (leftMass / totalMass) * computeImpurity(leftCounts, criterion, rootPrioritization) +
+                  (rightMass / totalMass) * computeImpurity(rightCounts, criterion, rootPrioritization);
+
+                const rawGain = impurity - weightedChildImp;
+                const isBoosted = rootPrioritization && depth === 0 && CLINICAL_CONFIG.features[feat].isRootHighRisk;
+                const multiplier = isBoosted ? CLINICAL_CONFIG.rootSafetyMultiplier : 1.0;
+                const effectiveGain = rawGain * multiplier;
+
+                if (effectiveGain > 1e-9 && (!bestSplit || effectiveGain > bestSplit.effectiveGain)) {
+                  bestSplit = {
+                    feat,
+                    thr,
+                    leftSamples,
+                    rightSamples,
+                    rawGain,
+                    effectiveGain,
+                    multiplier
+                  };
+                }
+              }
+            }
+
+            if (!bestSplit) {
+              return {
+                id: "",
+                isLeaf: true,
+                depth,
+                feature: null,
+                threshold: null,
+                impurity,
+                rawGain: 0,
+                gain: 0,
+                multiplier: 1.0,
+                prediction,
+                n: samples.length,
+                counts,
+                left: null,
+                right: null
+              };
+            }
+
+            return {
+              id: "",
+              isLeaf: false,
+              depth,
+              feature: bestSplit.feat,
+              threshold: bestSplit.thr,
+              impurity,
+              rawGain: bestSplit.rawGain,
+              gain: bestSplit.effectiveGain,
+              multiplier: bestSplit.multiplier,
+              prediction,
+              n: samples.length,
+              counts,
+              left: buildNode(bestSplit.leftSamples, depth + 1),
+              right: buildNode(bestSplit.rightSamples, depth + 1)
+            };
+          }
+
+          const root = buildNode(dataset, 0);
+          assignBreadthFirstIds(root);
+          return root;
+        }
+
+        function formatCondition(feature, threshold, passedLeft) {
+          const meta = CLINICAL_CONFIG.features[feature];
+          if (feature === "dolor") {
+            return passedLeft ? `${meta.label} = No` : `${meta.label} = Sí`;
+          }
+          const op = passedLeft ? "≤" : ">";
+          return `${meta.shortLabel} ${op} ${threshold} ${meta.unit}`.trim();
+        }
+
+        function formatFeatureValue(feature, value) {
+          const meta = CLINICAL_CONFIG.features[feature];
+          if (feature === "dolor") {
+            return Number(value) === 1 ? "Sí" : "No";
+          }
+          return `${value}${meta.unit === "%" ? "%" : " " + meta.unit}`;
+        }
+
+        function traceSample(tree, patient) {
+          const steps = [];
+          const visitedNodeIds = [tree.id];
+          const edgeKeys = [];
+          let current = tree;
+
+          while (!current.isLeaf) {
+            const actualValue = patient[current.feature];
+            const passedLeft = actualValue <= current.threshold;
+            const nextNode = passedLeft ? current.left : current.right;
+            const conditionText = formatCondition(current.feature, current.threshold, passedLeft);
+            const branchLabel = current.feature === "dolor"
+              ? (passedLeft ? "No" : "Sí")
+              : (passedLeft ? "SÍ" : "NO");
+
+            steps.push({
+              depth: current.depth,
+              fromId: current.id,
+              toId: nextNode.id,
+              fromNode: current,
+              toNode: nextNode,
+              feature: current.feature,
+              threshold: current.threshold,
+              actualValue,
+              formattedValue: formatFeatureValue(current.feature, actualValue),
+              passedLeft,
+              branchLabel,
+              conditionText
+            });
+
+            visitedNodeIds.push(nextNode.id);
+            edgeKeys.push(`${current.id}->${nextNode.id}`);
+            current = nextNode;
+          }
+
+          const ruleParts = steps.map((s) => s.conditionText);
+          const ruleText = ruleParts.length > 0
+            ? `SI ${ruleParts.join(" Y ")} → ${current.prediction.toUpperCase()}`
+            : `RAÍZ DIRECTA → ${current.prediction.toUpperCase()}`;
+
+          return {
+            leaf: current,
+            prediction: current.prediction,
+            steps,
+            visitedNodeIds,
+            edgeKeys,
+            ruleText
+          };
+        }
+
+        function computeMetrics(tree, dataset) {
+          let globalCorrect = 0;
+          let uciTotal = 0;
+          let uciCorrect = 0;
+          let uciDepthSum = 0;
+
+          for (const sample of dataset) {
+            const res = traceSample(tree, sample);
+            if (res.prediction === sample.label) {
+              globalCorrect += 1;
+            }
+            if (sample.label === "UCI inmediata") {
+              uciTotal += 1;
+              if (res.prediction === "UCI inmediata") {
+                uciCorrect += 1;
+              }
+              uciDepthSum += res.steps.length;
+            }
+          }
+
+          return {
+            uciSensitivity: uciTotal > 0 ? (uciCorrect / uciTotal) * 100 : 100,
+            uciMeanDepth: uciTotal > 0 ? uciDepthSum / uciTotal : 0,
+            globalAccuracy: dataset.length > 0 ? (globalCorrect / dataset.length) * 100 : 0,
+            totalSamples: dataset.length,
+            uciTotal,
+            uciCorrect,
+            globalCorrect
+          };
+        }
+
+        return {
+          train,
+          traceSample,
+          computeMetrics,
+          formatCondition,
+          formatFeatureValue
+        };
+      })();
+
+      /* =====================================================================
+       * 4. TreeLayoutEngine: Layout jerárquico balanceado sin superposiciones
+       * ===================================================================== */
+      const TreeLayoutEngine = (function () {
+        const CONSTANTS = {
+          NODE_WIDTH: 192,
+          NODE_HEIGHT: 92,
+          H_GAP: 28,
+          LEVEL_HEIGHT: 146,
+          PADDING: 56
+        };
+
+        function computeSubtreeWidths(node) {
+          if (node.isLeaf) {
+            return { node, subtreeWidth: CONSTANTS.NODE_WIDTH, left: null, right: null };
+          }
+          const left = computeSubtreeWidths(node.left);
+          const right = computeSubtreeWidths(node.right);
+          return {
+            node,
+            subtreeWidth: left.subtreeWidth + CONSTANTS.H_GAP + right.subtreeWidth,
+            left,
+            right
+          };
+        }
+
+        function layout(tree) {
+          const measured = computeSubtreeWidths(tree);
+          const nodes = [];
+          const edges = [];
+          const byId = {};
+
+          function place(wrapped, startX) {
+            const node = wrapped.node;
+            const y = CONSTANTS.PADDING + node.depth * CONSTANTS.LEVEL_HEIGHT + CONSTANTS.NODE_HEIGHT / 2;
+            let x;
+
+            if (node.isLeaf) {
+              x = startX + CONSTANTS.NODE_WIDTH / 2;
+            } else {
+              const leftPlaced = place(wrapped.left, startX);
+              const rightStartX = startX + wrapped.left.subtreeWidth + CONSTANTS.H_GAP;
+              const rightPlaced = place(wrapped.right, rightStartX);
+              x = (leftPlaced.x + rightPlaced.x) / 2;
+
+              edges.push({
+                key: `${node.id}->${node.left.id}`,
+                fromId: node.id,
+                toId: node.left.id,
+                fromX: x,
+                fromY: y + CONSTANTS.NODE_HEIGHT / 2,
+                toX: leftPlaced.x,
+                toY: leftPlaced.y - CONSTANTS.NODE_HEIGHT / 2,
+                isLeft: true,
+                label: node.feature === "dolor" ? "No" : "SÍ"
+              });
+
+              edges.push({
+                key: `${node.id}->${node.right.id}`,
+                fromId: node.id,
+                toId: node.right.id,
+                fromX: x,
+                fromY: y + CONSTANTS.NODE_HEIGHT / 2,
+                toX: rightPlaced.x,
+                toY: rightPlaced.y - CONSTANTS.NODE_HEIGHT / 2,
+                isLeft: false,
+                label: node.feature === "dolor" ? "Sí" : "NO"
+              });
+            }
+
+            const item = {
+              id: node.id,
+              node,
+              x,
+              y,
+              width: CONSTANTS.NODE_WIDTH,
+              height: CONSTANTS.NODE_HEIGHT
+            };
+            nodes.push(item);
+            byId[node.id] = item;
+            return item;
+          }
+
+          place(measured, CONSTANTS.PADDING);
+
+          let minX = Infinity;
+          let maxX = -Infinity;
+          let minY = Infinity;
+          let maxY = -Infinity;
+          for (const item of nodes) {
+            minX = Math.min(minX, item.x - item.width / 2);
+            maxX = Math.max(maxX, item.x + item.width / 2);
+            minY = Math.min(minY, item.y - item.height / 2);
+            maxY = Math.max(maxY, item.y + item.height / 2);
+          }
+
+          return {
+            nodes,
+            edges,
+            byId,
+            bounds: {
+              minX: minX - CONSTANTS.PADDING,
+              maxX: maxX + CONSTANTS.PADDING,
+              minY: minY - CONSTANTS.PADDING,
+              maxY: maxY + CONSTANTS.PADDING,
+              width: maxX - minX + CONSTANTS.PADDING * 2,
+              height: maxY - minY + CONSTANTS.PADDING * 2
+            },
+            constants: CONSTANTS
+          };
+        }
+
+        return {
+          CONSTANTS,
+          layout
+        };
+      })();
+
+      /* =====================================================================
+       * 5. SvgTreeRenderer: Renderizado SVG, curvas Bézier, pan/zoom y pulso
+       * ===================================================================== */
+      const SvgTreeRenderer = (function () {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        function createSvgEl(tag, attrs = {}) {
+          const el = document.createElementNS(SVG_NS, tag);
+          for (const [key, val] of Object.entries(attrs)) {
+            el.setAttribute(key, String(val));
+          }
+          return el;
+        }
+
+        function createInstance({ svgElement, viewportGroup, wrapElement, onSelectNode }) {
+          let currentLayout = null;
+          let currentTrace = null;
+          let currentStepIndex = 0;
+          let selectedNodeId = null;
+          let transform = { x: 0, y: 0, scale: 1 };
+          let pulseRafId = null;
+          let isPanning = false;
+          let panStart = { x: 0, y: 0, tx: 0, ty: 0 };
+
+          function applyTransform() {
+            viewportGroup.setAttribute(
+              "transform",
+              `translate(${transform.x.toFixed(2)}, ${transform.y.toFixed(2)}) scale(${transform.scale.toFixed(4)})`
+            );
+          }
+
+          function fitToView() {
+            if (!currentLayout) return;
+            const rect = wrapElement.getBoundingClientRect();
+            const vw = Math.max(rect.width, 320);
+            const vh = Math.max(rect.height, 360);
+            const bw = currentLayout.bounds.width;
+            const bh = currentLayout.bounds.height;
+            const scale = Math.min(1.15, Math.max(0.32, Math.min(vw / bw, vh / bh) * 0.94));
+            const tx = (vw - bw * scale) / 2 - currentLayout.bounds.minX * scale;
+            const ty = (vh - bh * scale) / 2 - currentLayout.bounds.minY * scale;
+            transform = { x: tx, y: ty, scale };
+            applyTransform();
+          }
+
+          function zoomBy(factor, clientX, clientY) {
+            const rect = svgElement.getBoundingClientRect();
+            const px = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+            const py = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+            const nextScale = Math.min(2.2, Math.max(0.32, transform.scale * factor));
+            const ratio = nextScale / transform.scale;
+            transform = {
+              x: px - (px - transform.x) * ratio,
+              y: py - (py - transform.y) * ratio,
+              scale: nextScale
+            };
+            applyTransform();
+          }
+
+          function edgePathD(edge) {
+            const dy = (edge.toY - edge.fromY) * 0.55;
+            return `M ${edge.fromX} ${edge.fromY} C ${edge.fromX} ${edge.fromY + dy}, ${edge.toX} ${edge.toY - dy}, ${edge.toX} ${edge.toY}`;
+          }
+
+          function cubicBezierPoint(edge, t) {
+            const x0 = edge.fromX;
+            const y0 = edge.fromY;
+            const dy = (edge.toY - edge.fromY) * 0.55;
+            const x1 = edge.fromX;
+            const y1 = edge.fromY + dy;
+            const x2 = edge.toX;
+            const y2 = edge.toY - dy;
+            const x3 = edge.toX;
+            const y3 = edge.toY;
+            const u = 1 - t;
+            const tt = t * t;
+            const uu = u * u;
+            const uuu = uu * u;
+            const ttt = tt * t;
+            return {
+              x: uuu * x0 + 3 * uu * t * x1 + 3 * u * tt * x2 + ttt * x3,
+              y: uuu * y0 + 3 * uu * t * y1 + 3 * u * tt * y2 + ttt * y3
+            };
+          }
+
+          function stopPulseAnimation() {
+            if (pulseRafId !== null) {
+              cancelAnimationFrame(pulseRafId);
+              pulseRafId = null;
+            }
+          }
+
+          function render({ layout, trace, stepIndex, selectedId }) {
+            currentLayout = layout;
+            currentTrace = trace;
+            currentStepIndex = stepIndex;
+            selectedNodeId = selectedId;
+            stopPulseAnimation();
+
+            const activeEdges = new Set();
+            const activeNodes = new Set();
+            if (trace) {
+              activeNodes.add(trace.visitedNodeIds[0]);
+              const limit = Math.min(stepIndex, trace.steps.length);
+              for (let i = 0; i < limit; i++) {
+                activeEdges.add(trace.edgeKeys[i]);
+                activeNodes.add(trace.visitedNodeIds[i + 1]);
+              }
+            }
+
+            const edgesLayer = createSvgEl("g", { class: "edges-layer" });
+            const nodesLayer = createSvgEl("g", { class: "nodes-layer" });
+            const pulseLayer = createSvgEl("g", { class: "pulse-layer" });
+
+            const verdictColor = trace ? CLINICAL_CONFIG.classes[trace.prediction].color : "#38BDF8";
+
+            // Dibujar aristas
+            let lastActiveEdge = null;
+            for (const edge of layout.edges) {
+              const isEdgeActive = activeEdges.has(edge.key);
+              if (trace && stepIndex > 0 && edge.key === trace.edgeKeys[Math.min(stepIndex - 1, trace.edgeKeys.length - 1)]) {
+                lastActiveEdge = edge;
+              }
+
+              const pathAttrs = {
+                d: edgePathD(edge),
+                fill: "none",
+                stroke: isEdgeActive ? verdictColor : "#334155",
+                "stroke-width": isEdgeActive ? 3.2 : 1.8,
+                opacity: trace ? (isEdgeActive ? 1 : 0.24) : 0.85
+              };
+              if (isEdgeActive) {
+                pathAttrs.filter = "url(#active-glow)";
+              }
+              edgesLayer.appendChild(createSvgEl("path", pathAttrs));
+
+              // Etiqueta de rama en el punto medio
+              const mid = cubicBezierPoint(edge, 0.5);
+              const badgeGroup = createSvgEl("g", {
+                opacity: trace ? (isEdgeActive ? 1 : 0.35) : 0.9
+              });
+              badgeGroup.appendChild(createSvgEl("rect", {
+                x: mid.x - 16,
+                y: mid.y - 10,
+                width: 32,
+                height: 20,
+                rx: 5,
+                fill: isEdgeActive ? "#0f172a" : "#0b1322",
+                stroke: isEdgeActive ? verdictColor : "#334155",
+                "stroke-width": 1.2
+              }));
+              const lbl = createSvgEl("text", {
+                x: mid.x,
+                y: mid.y + 4,
+                "text-anchor": "middle",
+                fill: isEdgeActive ? "#f8fafc" : "#94a3b8",
+                "font-family": "ui-monospace, monospace",
+                "font-size": 10.5,
+                "font-weight": 700
+              });
+              lbl.textContent = edge.label;
+              badgeGroup.appendChild(lbl);
+              edgesLayer.appendChild(badgeGroup);
+            }
+
+            // Dibujar nodos
+            for (const item of layout.nodes) {
+              const node = item.node;
+              const clsMeta = CLINICAL_CONFIG.classes[node.prediction];
+              const isNodeActive = !trace || activeNodes.has(node.id);
+              const isSelected = selectedNodeId === node.id;
+              const isCurrentEval = trace && trace.visitedNodeIds[Math.min(stepIndex, trace.visitedNodeIds.length - 1)] === node.id;
+
+              const leftX = item.x - item.width / 2;
+              const topY = item.y - item.height / 2;
+
+              const g = createSvgEl("g", {
+                class: "tree-node",
+                tabindex: "0",
+                role: "button",
+                "aria-label": node.isLeaf
+                  ? `Nodo hoja ${node.id}, ${node.prediction}, ${node.n} muestras`
+                  : `Nodo ${node.id}, ${CLINICAL_CONFIG.features[node.feature].label}, ${node.n} muestras`,
+                opacity: isNodeActive ? 1 : 0.32
+              });
+
+              g.appendChild(createSvgEl("rect", {
+                class: "node-box",
+                x: leftX,
+                y: topY,
+                width: item.width,
+                height: item.height,
+                rx: 10,
+                fill: node.isLeaf ? clsMeta.bg : "#0f192d",
+                stroke: isSelected ? "#fde047" : (isCurrentEval ? "#38bdf8" : (node.isLeaf ? clsMeta.color : "#334155")),
+                "stroke-width": isSelected ? 2.8 : (isCurrentEval ? 2.4 : 1.5)
+              }));
+
+              // Franja superior de identificación
+              g.appendChild(createSvgEl("rect", {
+                x: leftX,
+                y: topY,
+                width: item.width,
+                height: 22,
+                rx: 10,
+                fill: node.isLeaf ? clsMeta.color : "#172540",
+                opacity: node.isLeaf ? 0.25 : 1
+              }));
+
+              const idText = createSvgEl("text", {
+                x: leftX + 10,
+                y: topY + 15,
+                fill: node.isLeaf ? clsMeta.text : "#94a3b8",
+                "font-family": "ui-monospace, monospace",
+                "font-size": 10,
+                "font-weight": 700
+              });
+              idText.textContent = node.isLeaf
+                ? `${node.id} · HOJA (${clsMeta.short})`
+                : `${node.id} · d=${node.depth}${node.multiplier > 1 ? " · RAÍZ 1.38×" : ""}`;
+              g.appendChild(idText);
+
+              const nText = createSvgEl("text", {
+                x: leftX + item.width - 10,
+                y: topY + 15,
+                "text-anchor": "end",
+                fill: "#cbd5e1",
+                "font-family": "ui-monospace, monospace",
+                "font-size": 10,
+                "font-weight": 700
+              });
+              nText.textContent = `n=${node.n}`;
+              g.appendChild(nText);
+
+              // Texto principal del nodo
+              const mainText = createSvgEl("text", {
+                x: item.x,
+                y: topY + 46,
+                "text-anchor": "middle",
+                fill: node.isLeaf ? clsMeta.text : "#f8fafc",
+                "font-family": "system-ui, sans-serif",
+                "font-size": 13,
+                "font-weight": 800
+              });
+              if (node.isLeaf) {
+                mainText.textContent = `${clsMeta.icon} ${node.prediction}`;
+              } else if (node.feature === "dolor") {
+                mainText.textContent = "¿Dolor torácico = No?";
+              } else {
+                const fMeta = CLINICAL_CONFIG.features[node.feature];
+                mainText.textContent = `${fMeta.shortLabel} ≤ ${node.threshold} ${fMeta.unit}`;
+              }
+              g.appendChild(mainText);
+
+              // Subtexto de impureza / ganancia o peso
+              const subText = createSvgEl("text", {
+                x: item.x,
+                y: topY + 64,
+                "text-anchor": "middle",
+                fill: "#94a3b8",
+                "font-family": "ui-monospace, monospace",
+                "font-size": 10
+              });
+              subText.textContent = node.isLeaf
+                ? `Peso severidad: ${clsMeta.weight.toFixed(1)}×`
+                : `I=${node.impurity.toFixed(3)} · Δ=${node.gain.toFixed(3)}`;
+              g.appendChild(subText);
+
+              // Barra apilada proporcional en el pie del nodo
+              let barOffsetX = leftX + 12;
+              const barTotalW = item.width - 24;
+              const barY = topY + item.height - 14;
+              for (const cName of CLINICAL_CONFIG.classOrder) {
+                const count = node.counts[cName] || 0;
+                if (count <= 0) continue;
+                const segW = (count / Math.max(1, node.n)) * barTotalW;
+                g.appendChild(createSvgEl("rect", {
+                  x: barOffsetX,
+                  y: barY,
+                  width: Math.max(2, segW),
+                  height: 6,
+                  rx: 2,
+                  fill: CLINICAL_CONFIG.classes[cName].color
+                }));
+                barOffsetX += segW;
+              }
+
+              const handleActivate = (e) => {
+                e.stopPropagation();
+                onSelectNode(node);
+              };
+              g.addEventListener("click", handleActivate);
+              g.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onSelectNode(node);
+                } else if (e.key === " ") {
+                  e.preventDefault();
+                }
+              });
+              g.addEventListener("keyup", (e) => {
+                if (e.key === " ") {
+                  e.preventDefault();
+                  onSelectNode(node);
+                }
+              });
+
+              nodesLayer.appendChild(g);
+            }
+
+            // Pill de evaluación sobre el nodo actual
+            if (trace) {
+              const evalStepIdx = Math.min(stepIndex, trace.steps.length);
+              const evalNodeId = trace.visitedNodeIds[evalStepIdx];
+              const evalLayoutItem = layout.byId[evalNodeId];
+              if (evalLayoutItem) {
+                let pillStr;
+                if (evalStepIdx < trace.steps.length) {
+                  const st = trace.steps[evalStepIdx];
+                  const fShort = CLINICAL_CONFIG.features[st.feature].shortLabel;
+                  pillStr = `${fShort}: ${st.formattedValue} → ${st.branchLabel}`;
+                } else {
+                  const clsMeta = CLINICAL_CONFIG.classes[trace.prediction];
+                  pillStr = `Veredicto: ${clsMeta.icon} ${trace.prediction}`;
+                }
+
+                const pillW = Math.max(150, pillStr.length * 7.2 + 20);
+                const pillX = evalLayoutItem.x - pillW / 2;
+                const pillY = evalLayoutItem.y - evalLayoutItem.height / 2 - 30;
+                pulseLayer.appendChild(createSvgEl("rect", {
+                  x: pillX,
+                  y: pillY,
+                  width: pillW,
+                  height: 22,
+                  rx: 11,
+                  fill: "#0f172a",
+                  stroke: verdictColor,
+                  "stroke-width": 1.6
+                }));
+                const pillText = createSvgEl("text", {
+                  x: evalLayoutItem.x,
+                  y: pillY + 14.5,
+                  "text-anchor": "middle",
+                  fill: "#f8fafc",
+                  "font-family": "ui-monospace, monospace",
+                  "font-size": 10.5,
+                  "font-weight": 700
+                });
+                pillText.textContent = pillStr;
+                pulseLayer.appendChild(pillText);
+              }
+            }
+
+            // Pulso luminoso viajando por la arista activa más reciente
+            if (lastActiveEdge) {
+              const pulseDot = createSvgEl("circle", {
+                cx: lastActiveEdge.toX,
+                cy: lastActiveEdge.toY,
+                r: 5.5,
+                fill: "#f8fafc",
+                stroke: verdictColor,
+                "stroke-width": 2.5,
+                filter: "url(#active-glow)"
+              });
+              pulseLayer.appendChild(pulseDot);
+
+              const reduceMotion = globalScope.matchMedia && globalScope.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              if (!reduceMotion) {
+                const startTs = performance.now();
+                const duration = 520;
+                const animateDot = (now) => {
+                  const t = Math.min(1, (now - startTs) / duration);
+                  const pt = cubicBezierPoint(lastActiveEdge, t);
+                  pulseDot.setAttribute("cx", pt.x.toFixed(2));
+                  pulseDot.setAttribute("cy", pt.y.toFixed(2));
+                  if (t < 1) {
+                    pulseRafId = requestAnimationFrame(animateDot);
+                  } else {
+                    pulseRafId = null;
+                  }
+                };
+                pulseRafId = requestAnimationFrame(animateDot);
+              }
+            }
+
+            viewportGroup.replaceChildren(edgesLayer, nodesLayer, pulseLayer);
+            applyTransform();
+          }
+
+          // Pan y zoom con puntero/rueda
+          svgElement.addEventListener("pointerdown", (e) => {
+            if (e.target.closest(".tree-node")) return;
+            isPanning = true;
+            svgElement.classList.add("is-panning");
+            panStart = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y };
+            svgElement.setPointerCapture(e.pointerId);
+          });
+
+          svgElement.addEventListener("pointermove", (e) => {
+            if (!isPanning) return;
+            transform.x = panStart.tx + (e.clientX - panStart.x);
+            transform.y = panStart.ty + (e.clientY - panStart.y);
+            applyTransform();
+          });
+
+          const endPan = () => {
+            isPanning = false;
+            svgElement.classList.remove("is-panning");
+          };
+          svgElement.addEventListener("pointerup", endPan);
+          svgElement.addEventListener("pointercancel", endPan);
+
+          svgElement.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.12 : 0.89;
+            zoomBy(factor, e.clientX, e.clientY);
+          }, { passive: false });
+
+          return {
+            render,
+            fitToView,
+            zoomIn: () => zoomBy(1.18),
+            zoomOut: () => zoomBy(0.85)
+          };
+        }
+
+        return { createInstance };
+      })();
+
+      /* =====================================================================
+       * 6. AppController: Gestión de estado, pestañas, cola, entrenamiento y UI
+       * ===================================================================== */
+      const AppController = (function () {
+        function init() {
+          const state = {
+            dataset: DatasetModule.generateBaseDataset(202602),
+            criterion: "gini",
+            maxDepth: 4,
+            rootPrioritization: true,
+            patient: { spo2: 86, fc: 124, temp: 37.2, dolor: 0 },
+            tree: null,
+            layout: null,
+            metrics: null,
+            trace: null,
+            stepIndex: 0,
+            isPlaying: true,
+            speed: 1,
+            playTimerId: null,
+            selectedNodeId: null,
+            queue: [],
+            activeQueueId: null,
+            queueSeq: 1,
+            queuePlaying: false,
+            queueTimerId: null
+          };
+
+          const dom = {
+            rootSwitch: document.getElementById("root-priority-switch"),
+            criterionRadios: Array.from(document.querySelectorAll('input[name="criterion"]')),
+            depthRadios: Array.from(document.querySelectorAll('input[name="max-depth"]')),
+            speedRadios: Array.from(document.querySelectorAll('input[name="anim-speed"]')),
+            kpiUciSens: document.getElementById("kpi-uci-sens"),
+            kpiUciCounts: document.getElementById("kpi-uci-counts"),
+            kpiUciDepth: document.getElementById("kpi-uci-depth"),
+            kpiRootFeature: document.getElementById("kpi-root-feature"),
+            kpiGlobalAcc: document.getElementById("kpi-global-acc"),
+            kpiModelMode: document.getElementById("kpi-model-mode"),
+            kpiTotalSamples: document.getElementById("kpi-total-samples"),
+            kpiUserAdded: document.getElementById("kpi-user-added"),
+            tabs: Array.from(document.querySelectorAll('[role="tab"]')),
+            panels: Array.from(document.querySelectorAll('[role="tabpanel"]')),
+            presetsContainer: document.getElementById("presets-container"),
+            rangeSpo2: document.getElementById("range-spo2"),
+            numSpo2: document.getElementById("num-spo2"),
+            statusSpo2: document.getElementById("status-spo2"),
+            rangeFc: document.getElementById("range-fc"),
+            numFc: document.getElementById("num-fc"),
+            statusFc: document.getElementById("status-fc"),
+            rangeTemp: document.getElementById("range-temp"),
+            numTemp: document.getElementById("num-temp"),
+            statusTemp: document.getElementById("status-temp"),
+            dolorRadios: Array.from(document.querySelectorAll('input[name="sim-dolor"]')),
+            statusDolor: document.getElementById("status-dolor"),
+            verdictCard: document.getElementById("verdict-card"),
+            verdictPill: document.getElementById("verdict-pill"),
+            verdictDepthMeta: document.getElementById("verdict-depth-meta"),
+            verdictProtocol: document.getElementById("verdict-protocol"),
+            xaiRuleText: document.getElementById("xai-rule-text"),
+            btnEnqueueCurrent: document.getElementById("btn-enqueue-current"),
+            btnReplayTrace: document.getElementById("btn-replay-trace"),
+            btnWave5: document.getElementById("btn-wave-5"),
+            btnRunQueue: document.getElementById("btn-run-queue"),
+            btnExportCsv: document.getElementById("btn-export-csv"),
+            btnClearQueue: document.getElementById("btn-clear-queue"),
+            occupancyCounters: document.getElementById("occupancy-counters"),
+            queueList: document.getElementById("queue-list"),
+            trainForm: document.getElementById("train-form"),
+            trainSpo2: document.getElementById("train-spo2"),
+            trainFc: document.getElementById("train-fc"),
+            trainTemp: document.getElementById("train-temp"),
+            trainDolor: document.getElementById("train-dolor"),
+            trainLabel: document.getElementById("train-label"),
+            trainFeedback: document.getElementById("train-feedback"),
+            btnRestoreDataset: document.getElementById("btn-restore-dataset"),
+            btnExportJson: document.getElementById("btn-export-json"),
+            importJsonInput: document.getElementById("import-json-input"),
+            datasetTbody: document.getElementById("dataset-tbody"),
+            btnPlayPause: document.getElementById("btn-play-pause"),
+            btnStepPrev: document.getElementById("btn-step-prev"),
+            btnStepNext: document.getElementById("btn-step-next"),
+            btnStepReset: document.getElementById("btn-step-reset"),
+            stepIndicator: document.getElementById("step-indicator"),
+            btnZoomOut: document.getElementById("btn-zoom-out"),
+            btnZoomIn: document.getElementById("btn-zoom-in"),
+            btnFitTree: document.getElementById("btn-fit-tree"),
+            svgElement: document.getElementById("tree-svg"),
+            viewportGroup: document.getElementById("tree-viewport"),
+            svgWrap: document.getElementById("svg-viewport-wrap"),
+            nodeInspector: document.getElementById("node-inspector"),
+            inspTitle: document.getElementById("insp-title"),
+            inspCloseBtn: document.getElementById("insp-close-btn"),
+            inspMetrics: document.getElementById("insp-metrics"),
+            inspStackedBar: document.getElementById("insp-stacked-bar"),
+            inspDistList: document.getElementById("insp-dist-list"),
+            guideDialog: document.getElementById("guide-dialog"),
+            openGuideBtn: document.getElementById("open-guide-btn")
+          };
+
+          // Polyfill progresivo ligero para switch si no está soportado nativamente
+          if (!("switch" in HTMLInputElement.prototype)) {
+            dom.rootSwitch.setAttribute("role", "switch");
+          }
+
+          // Fallback ligero para closedby="any" en dialog
+          if (!("closedBy" in HTMLDialogElement.prototype)) {
+            let pressedOutside = false;
+            const isOutside = (ev) => {
+              const r = dom.guideDialog.getBoundingClientRect();
+              return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+            };
+            dom.guideDialog.addEventListener("pointerdown", (ev) => {
+              pressedOutside = isOutside(ev);
+            });
+            dom.guideDialog.addEventListener("pointerup", (ev) => {
+              if (pressedOutside && isOutside(ev)) dom.guideDialog.close();
+            });
+          }
+
+          const svgRenderer = SvgTreeRenderer.createInstance({
+            svgElement: dom.svgElement,
+            viewportGroup: dom.viewportGroup,
+            wrapElement: dom.svgWrap,
+            onSelectNode: (node) => {
+              state.selectedNodeId = node.id;
+              renderInspector(node);
+              renderTree();
+            }
+          });
+
+          function syncSliderCssProps(rangeEl, formattedUnit) {
+            rangeEl.style.setProperty("--attr-min", rangeEl.min || "0");
+            rangeEl.style.setProperty("--attr-max", rangeEl.max || "100");
+            rangeEl.style.setProperty("--control-value", rangeEl.value);
+            rangeEl.setAttribute("aria-valuetext", `${rangeEl.value} ${formattedUnit}`);
+          }
+
+          function renderPresets() {
+            const frag = document.createDocumentFragment();
+            for (const preset of CLINICAL_CONFIG.presets) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "btn preset-btn";
+              btn.textContent = `${preset.icon} ${preset.name}`;
+              btn.addEventListener("click", () => {
+                state.patient = { ...preset.vitals };
+                syncInputsFromPatient();
+                recomputeTraceAndAnimate(true);
+              });
+              frag.appendChild(btn);
+            }
+            dom.presetsContainer.replaceChildren(frag);
+          }
+
+          function syncInputsFromPatient() {
+            dom.rangeSpo2.value = String(state.patient.spo2);
+            dom.numSpo2.value = String(state.patient.spo2);
+            syncSliderCssProps(dom.rangeSpo2, "%");
+
+            dom.rangeFc.value = String(state.patient.fc);
+            dom.numFc.value = String(state.patient.fc);
+            syncSliderCssProps(dom.rangeFc, "lpm");
+
+            dom.rangeTemp.value = state.patient.temp.toFixed(1);
+            dom.numTemp.value = state.patient.temp.toFixed(1);
+            syncSliderCssProps(dom.rangeTemp, "°C");
+
+            for (const r of dom.dolorRadios) {
+              r.checked = Number(r.value) === state.patient.dolor;
+            }
+            updateVitalBadges();
+          }
+
+          function updateVitalBadges() {
+            const mappings = [
+              { el: dom.statusSpo2, assessment: CLINICAL_CONFIG.features.spo2.assess(state.patient.spo2) },
+              { el: dom.statusFc, assessment: CLINICAL_CONFIG.features.fc.assess(state.patient.fc) },
+              { el: dom.statusTemp, assessment: CLINICAL_CONFIG.features.temp.assess(state.patient.temp) },
+              { el: dom.statusDolor, assessment: CLINICAL_CONFIG.features.dolor.assess(state.patient.dolor) }
+            ];
+            for (const item of mappings) {
+              item.el.className = `status-badge ${item.assessment.css}`;
+              item.el.textContent = item.assessment.label;
+            }
+          }
+
+          function renderKpis() {
+            const m = state.metrics;
+            const rootMeta = state.tree.isLeaf
+              ? "Hoja única"
+              : CLINICAL_CONFIG.features[state.tree.feature].shortLabel;
+            const userAddedCount = state.dataset.filter((d) => d.isUserAdded).length;
+
+            dom.kpiUciSens.textContent = `${m.uciSensitivity.toFixed(1)}%`;
+            dom.kpiUciCounts.textContent = `${m.uciCorrect}/${m.uciTotal} casos UCI`;
+            dom.kpiUciDepth.textContent = `${m.uciMeanDepth.toFixed(2)} pasos`;
+            dom.kpiRootFeature.textContent = `Raíz: ${rootMeta}`;
+            dom.kpiGlobalAcc.textContent = `${m.globalAccuracy.toFixed(1)}%`;
+            dom.kpiModelMode.textContent = state.rootPrioritization ? "Cost-Sensitive ON" : "CART Estándar OFF";
+            dom.kpiTotalSamples.textContent = String(m.totalSamples);
+            dom.kpiUserAdded.textContent = `${userAddedCount} agregadas`;
+          }
+
+          function renderVerdict() {
+            const trace = state.trace;
+            const clsMeta = CLINICAL_CONFIG.classes[trace.prediction];
+            dom.verdictCard.style.borderColor = clsMeta.color;
+            dom.verdictPill.style.color = clsMeta.text;
+            dom.verdictPill.style.backgroundColor = clsMeta.bg;
+            dom.verdictPill.style.borderColor = clsMeta.color;
+            dom.verdictPill.textContent = `${clsMeta.icon} ${clsMeta.short} · ${trace.prediction}`;
+            dom.verdictDepthMeta.textContent = `Profundidad alcanzada: ${trace.steps.length} paso(s)`;
+            dom.verdictProtocol.textContent = clsMeta.protocol;
+            dom.xaiRuleText.textContent = trace.ruleText;
+          }
+
+          function renderInspector(node) {
+            if (!node) {
+              dom.nodeInspector.hidden = true;
+              return;
+            }
+            const clsMeta = CLINICAL_CONFIG.classes[node.prediction];
+            dom.nodeInspector.hidden = false;
+            dom.inspTitle.textContent = node.isLeaf
+              ? `Nodo ${node.id} · Hoja (${clsMeta.short})`
+              : `Nodo ${node.id} · ${CLINICAL_CONFIG.features[node.feature].label}`;
+
+            const metricItems = [
+              { k: "Nivel / Profundidad", v: `d = ${node.depth}` },
+              { k: `Impureza (${state.criterion})`, v: node.impurity.toFixed(4) },
+              { k: "Ganancia ΔI", v: `${node.gain.toFixed(4)}${node.multiplier > 1 ? " (1.38×)" : ""}` },
+              { k: "Muestras (n)", v: `${node.n} · ${clsMeta.icon} ${node.prediction}` }
+            ];
+
+            const mFrag = document.createDocumentFragment();
+            for (const m of metricItems) {
+              const box = document.createElement("div");
+              box.className = "inspector-metric";
+              const sp = document.createElement("span");
+              sp.textContent = m.k;
+              const st = document.createElement("strong");
+              st.textContent = m.v;
+              box.append(sp, st);
+              mFrag.appendChild(box);
+            }
+            dom.inspMetrics.replaceChildren(mFrag);
+
+            const barFrag = document.createDocumentFragment();
+            const listFrag = document.createDocumentFragment();
+            for (const cls of CLINICAL_CONFIG.classOrder) {
+              const count = node.counts[cls] || 0;
+              const pct = node.n > 0 ? (count / node.n) * 100 : 0;
+              const cMeta = CLINICAL_CONFIG.classes[cls];
+              if (pct > 0) {
+                const seg = document.createElement("div");
+                seg.style.width = `${pct.toFixed(2)}%`;
+                seg.style.backgroundColor = cMeta.color;
+                barFrag.appendChild(seg);
+              }
+              const li = document.createElement("li");
+              li.className = "dist-item";
+              const left = document.createElement("span");
+              left.style.color = cMeta.text;
+              left.textContent = `${cMeta.icon} ${cMeta.short}`;
+              const right = document.createElement("strong");
+              right.textContent = `${count} (${pct.toFixed(0)}%)`;
+              li.append(left, right);
+              listFrag.appendChild(li);
+            }
+            dom.inspStackedBar.replaceChildren(barFrag);
+            dom.inspDistList.replaceChildren(listFrag);
+          }
+
+          function renderDatasetTable() {
+            const frag = document.createDocumentFragment();
+            const ordered = [...state.dataset].reverse().slice(0, 180);
+            for (const row of ordered) {
+              const tr = document.createElement("tr");
+              const th = document.createElement("th");
+              th.scope = "row";
+              th.textContent = row.id + (row.isUserAdded ? " ★" : "");
+
+              const tdSpo2 = document.createElement("td");
+              tdSpo2.textContent = `${row.spo2}%`;
+              const tdFc = document.createElement("td");
+              tdFc.textContent = `${row.fc}`;
+              const tdTemp = document.createElement("td");
+              tdTemp.textContent = `${row.temp.toFixed(1)}°C`;
+              const tdDolor = document.createElement("td");
+              tdDolor.textContent = row.dolor === 1 ? "Sí" : "No";
+              const tdLabel = document.createElement("td");
+              const cMeta = CLINICAL_CONFIG.classes[row.label];
+              tdLabel.style.color = cMeta.text;
+              tdLabel.textContent = `${cMeta.icon} ${row.label}`;
+
+              tr.append(th, tdSpo2, tdFc, tdTemp, tdDolor, tdLabel);
+              frag.appendChild(tr);
+            }
+            dom.datasetTbody.replaceChildren(frag);
+          }
+
+          function renderQueue() {
+            const counts = {};
+            for (const cls of CLINICAL_CONFIG.classOrder) counts[cls] = 0;
+            for (const entry of state.queue) {
+              if (entry.evaluated && entry.prediction) {
+                counts[entry.prediction] += 1;
+              }
+            }
+
+            const occFrag = document.createDocumentFragment();
+            for (const cls of CLINICAL_CONFIG.classOrder) {
+              const cMeta = CLINICAL_CONFIG.classes[cls];
+              const box = document.createElement("div");
+              box.className = "occ-box";
+              box.style.borderColor = cMeta.color;
+              const nameEl = document.createElement("span");
+              nameEl.style.color = cMeta.text;
+              nameEl.textContent = `${cMeta.icon} ${cls}`;
+              const valEl = document.createElement("span");
+              valEl.className = "occ-count";
+              valEl.textContent = String(counts[cls]);
+              box.append(nameEl, valEl);
+              occFrag.appendChild(box);
+            }
+            dom.occupancyCounters.replaceChildren(occFrag);
+
+            if (state.queue.length === 0) {
+              const emptyLi = document.createElement("li");
+              emptyLi.className = "toast-status";
+              emptyLi.textContent = "La cola está vacía. Encola un paciente desde Simular o genera una oleada de 5.";
+              dom.queueList.replaceChildren(emptyLi);
+              return;
+            }
+
+            const listFrag = document.createDocumentFragment();
+            for (const entry of state.queue) {
+              const li = document.createElement("li");
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = `queue-item-btn${state.activeQueueId === entry.id ? " is-active" : ""}`;
+
+              const top = document.createElement("div");
+              top.className = "queue-item-top";
+              const idSpan = document.createElement("span");
+              idSpan.textContent = entry.id;
+              const statusSpan = document.createElement("span");
+              if (entry.evaluated && entry.prediction) {
+                const cMeta = CLINICAL_CONFIG.classes[entry.prediction];
+                statusSpan.style.color = cMeta.text;
+                statusSpan.textContent = `${cMeta.icon} ${entry.prediction}`;
+              } else {
+                statusSpan.style.color = "#94a3b8";
+                statusSpan.textContent = "Pendiente";
+              }
+              top.append(idSpan, statusSpan);
+
+              const vitalsSpan = document.createElement("div");
+              vitalsSpan.className = "queue-item-vitals";
+              vitalsSpan.textContent = `SpO₂ ${entry.vitals.spo2}% · FC ${entry.vitals.fc} lpm · Temp ${entry.vitals.temp.toFixed(1)}°C · Dolor ${entry.vitals.dolor === 1 ? "Sí" : "No"}`;
+
+              btn.append(top, vitalsSpan);
+              btn.addEventListener("click", () => {
+                state.activeQueueId = entry.id;
+                state.patient = { ...entry.vitals };
+                syncInputsFromPatient();
+                recomputeTraceAndAnimate(true);
+                renderQueue();
+              });
+              li.appendChild(btn);
+              listFrag.appendChild(li);
+            }
+            dom.queueList.replaceChildren(listFrag);
+          }
+
+          function renderTree() {
+            const totalSteps = state.trace ? state.trace.steps.length : 0;
+            dom.stepIndicator.textContent = `Paso ${Math.min(state.stepIndex, totalSteps)} / ${totalSteps}`;
+            dom.btnPlayPause.textContent = state.isPlaying ? "Pausar" : "Play";
+            svgRenderer.render({
+              layout: state.layout,
+              trace: state.trace,
+              stepIndex: state.stepIndex,
+              selectedId: state.selectedNodeId
+            });
+          }
+
+          function stopPlaybackTimer() {
+            if (state.playTimerId !== null) {
+              clearInterval(state.playTimerId);
+              state.playTimerId = null;
+            }
+          }
+
+          function startPlayback() {
+            stopPlaybackTimer();
+            state.isPlaying = true;
+            if (state.trace && state.stepIndex >= state.trace.steps.length) {
+              state.stepIndex = 0;
+            }
+            renderTree();
+            const intervalMs = Math.round(700 / state.speed);
+            state.playTimerId = setInterval(() => {
+              if (!state.trace || state.stepIndex >= state.trace.steps.length) {
+                state.isPlaying = false;
+                stopPlaybackTimer();
+                renderTree();
+                return;
+              }
+              state.stepIndex += 1;
+              renderTree();
+            }, intervalMs);
+          }
+
+          function recomputeTraceAndAnimate(autoPlay = true) {
+            state.trace = CartEngine.traceSample(state.tree, state.patient);
+            renderVerdict();
+            if (autoPlay) {
+              state.stepIndex = 0;
+              startPlayback();
+            } else {
+              state.isPlaying = false;
+              stopPlaybackTimer();
+              state.stepIndex = state.trace.steps.length;
+              renderTree();
+            }
+          }
+
+          function retrainAll(fitView = true) {
+            state.tree = CartEngine.train(state.dataset, {
+              criterion: state.criterion,
+              maxDepth: state.maxDepth,
+              rootPrioritization: state.rootPrioritization
+            });
+            state.layout = TreeLayoutEngine.layout(state.tree);
+            state.metrics = CartEngine.computeMetrics(state.tree, state.dataset);
+            if (state.selectedNodeId && state.layout.byId[state.selectedNodeId]) {
+              renderInspector(state.layout.byId[state.selectedNodeId].node);
+            } else {
+              state.selectedNodeId = null;
+              renderInspector(null);
+            }
+            // Re-evaluar elementos ya procesados en la cola con el nuevo modelo
+            for (const item of state.queue) {
+              if (item.evaluated) {
+                const res = CartEngine.traceSample(state.tree, item.vitals);
+                item.prediction = res.prediction;
+                item.ruleText = res.ruleText;
+              }
+            }
+            renderKpis();
+            renderDatasetTable();
+            renderQueue();
+            recomputeTraceAndAnimate(true);
+            if (fitView) {
+              svgRenderer.fitToView();
+            }
+          }
+
+          function selectTab(targetTab) {
+            for (let i = 0; i < dom.tabs.length; i++) {
+              const tab = dom.tabs[i];
+              const panel = dom.panels[i];
+              const isSelected = tab === targetTab;
+              tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+              tab.toggleAttribute("focusgroupstart", isSelected);
+              if (isSelected) {
+                panel.removeAttribute("hidden");
+                panel.setAttribute("tabindex", "0");
+              } else {
+                panel.setAttribute("hidden", "until-found");
+                panel.removeAttribute("tabindex");
+              }
+            }
+            targetTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+          }
+
+          // Eventos de pestañas y teclado (fallback si focusgroup no está soportado)
+          dom.tabs.forEach((tab, idx) => {
+            tab.addEventListener("click", () => selectTab(tab));
+            tab.addEventListener("keydown", (e) => {
+              let nextIdx = null;
+              if (e.key === "ArrowRight") nextIdx = (idx + 1) % dom.tabs.length;
+              else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + dom.tabs.length) % dom.tabs.length;
+              else if (e.key === "Home") nextIdx = 0;
+              else if (e.key === "End") nextIdx = dom.tabs.length - 1;
+              if (nextIdx !== null) {
+                e.preventDefault();
+                dom.tabs[nextIdx].focus();
+                selectTab(dom.tabs[nextIdx]);
+              }
+            });
+          });
+
+          dom.panels.forEach((panel, idx) => {
+            panel.addEventListener("beforematch", () => selectTab(dom.tabs[idx]));
+          });
+
+          // Eventos de controles superiores
+          dom.rootSwitch.addEventListener("change", () => {
+            state.rootPrioritization = dom.rootSwitch.checked;
+            retrainAll(true);
+          });
+
+          dom.criterionRadios.forEach((r) => {
+            r.addEventListener("change", () => {
+              if (r.checked) {
+                state.criterion = r.value;
+                retrainAll(true);
+              }
+            });
+          });
+
+          dom.depthRadios.forEach((r) => {
+            r.addEventListener("change", () => {
+              if (r.checked) {
+                state.maxDepth = Number(r.value);
+                retrainAll(true);
+              }
+            });
+          });
+
+          dom.speedRadios.forEach((r) => {
+            r.addEventListener("change", () => {
+              if (r.checked) {
+                state.speed = Number(r.value);
+                if (state.isPlaying) startPlayback();
+              }
+            });
+          });
+
+          // Eventos de signos vitales sincronizados
+          function bindVitalPair(key, rangeEl, numEl, unit, isFloat = false) {
+            const min = Number(rangeEl.min);
+            const max = Number(rangeEl.max);
+            rangeEl.addEventListener("input", () => {
+              const val = isFloat ? Math.round(Number(rangeEl.value) * 10) / 10 : Math.round(Number(rangeEl.value));
+              state.patient[key] = val;
+              numEl.value = isFloat ? val.toFixed(1) : String(val);
+              syncSliderCssProps(rangeEl, unit);
+              updateVitalBadges();
+              recomputeTraceAndAnimate(false);
+            });
+            numEl.addEventListener("input", () => {
+              const parsed = Number(numEl.value);
+              if (!Number.isFinite(parsed)) return;
+              const clamped = Math.min(max, Math.max(min, parsed));
+              const val = isFloat ? Math.round(clamped * 10) / 10 : Math.round(clamped);
+              state.patient[key] = val;
+              rangeEl.value = isFloat ? val.toFixed(1) : String(val);
+              syncSliderCssProps(rangeEl, unit);
+              updateVitalBadges();
+              recomputeTraceAndAnimate(false);
+            });
+          }
+
+          bindVitalPair("spo2", dom.rangeSpo2, dom.numSpo2, "%", false);
+          bindVitalPair("fc", dom.rangeFc, dom.numFc, "lpm", false);
+          bindVitalPair("temp", dom.rangeTemp, dom.numTemp, "°C", true);
+
+          dom.dolorRadios.forEach((r) => {
+            r.addEventListener("change", () => {
+              if (r.checked) {
+                state.patient.dolor = Number(r.value);
+                updateVitalBadges();
+                recomputeTraceAndAnimate(true);
+              }
+            });
+          });
+
+          // Reproducción paso a paso y navegación SVG
+          dom.btnReplayTrace.addEventListener("click", () => {
+            recomputeTraceAndAnimate(true);
+          });
+
+          dom.btnPlayPause.addEventListener("click", () => {
+            if (state.isPlaying) {
+              state.isPlaying = false;
+              stopPlaybackTimer();
+              renderTree();
+            } else {
+              startPlayback();
+            }
+          });
+
+          dom.btnStepPrev.addEventListener("click", () => {
+            state.isPlaying = false;
+            stopPlaybackTimer();
+            state.stepIndex = Math.max(0, state.stepIndex - 1);
+            renderTree();
+          });
+
+          dom.btnStepNext.addEventListener("click", () => {
+            state.isPlaying = false;
+            stopPlaybackTimer();
+            const maxS = state.trace ? state.trace.steps.length : 0;
+            state.stepIndex = Math.min(maxS, state.stepIndex + 1);
+            renderTree();
+          });
+
+          dom.btnStepReset.addEventListener("click", () => {
+            state.isPlaying = false;
+            stopPlaybackTimer();
+            state.stepIndex = 0;
+            renderTree();
+          });
+
+          dom.btnZoomIn.addEventListener("click", () => svgRenderer.zoomIn());
+          dom.btnZoomOut.addEventListener("click", () => svgRenderer.zoomOut());
+          dom.btnFitTree.addEventListener("click", () => svgRenderer.fitToView());
+          dom.inspCloseBtn.addEventListener("click", () => {
+            state.selectedNodeId = null;
+            renderInspector(null);
+            renderTree();
+          });
+
+          // Cola de urgencias
+          function enqueuePatients(list) {
+            for (const vitals of list) {
+              const id = `PAC-${String(state.queueSeq).padStart(3, "0")}`;
+              state.queueSeq += 1;
+              state.queue.push({ id, vitals: { ...vitals }, evaluated: false, prediction: null, ruleText: "" });
+            }
+            renderQueue();
+          }
+
+          dom.btnEnqueueCurrent.addEventListener("click", () => {
+            enqueuePatients([state.patient]);
+            selectTab(dom.tabs[1]);
+          });
+
+          dom.btnWave5.addEventListener("click", () => {
+            enqueuePatients(DatasetModule.generateWave(5));
+          });
+
+          dom.btnRunQueue.addEventListener("click", () => {
+            if (state.queueTimerId !== null) {
+              clearInterval(state.queueTimerId);
+              state.queueTimerId = null;
+            }
+            if (state.queue.length === 0) return;
+
+            const processNext = () => {
+              const nextItem = state.queue.find((q) => !q.evaluated);
+              if (!nextItem) {
+                clearInterval(state.queueTimerId);
+                state.queueTimerId = null;
+                state.queuePlaying = false;
+                dom.btnRunQueue.textContent = "Ejecutar Cola";
+                return;
+              }
+              const res = CartEngine.traceSample(state.tree, nextItem.vitals);
+              nextItem.evaluated = true;
+              nextItem.prediction = res.prediction;
+              nextItem.ruleText = res.ruleText;
+              state.activeQueueId = nextItem.id;
+              state.patient = { ...nextItem.vitals };
+              syncInputsFromPatient();
+              recomputeTraceAndAnimate(false);
+              renderQueue();
+            };
+
+            state.queuePlaying = true;
+            dom.btnRunQueue.textContent = "Procesando...";
+            processNext();
+            if (state.queue.some((q) => !q.evaluated)) {
+              state.queueTimerId = setInterval(processNext, 750);
+            }
+          });
+
+          dom.btnClearQueue.addEventListener("click", () => {
+            if (state.queueTimerId !== null) {
+              clearInterval(state.queueTimerId);
+              state.queueTimerId = null;
+            }
+            state.queuePlaying = false;
+            dom.btnRunQueue.textContent = "Ejecutar Cola";
+            state.queue = [];
+            state.activeQueueId = null;
+            renderQueue();
+          });
+
+          dom.btnExportCsv.addEventListener("click", () => {
+            if (state.queue.length === 0) return;
+            const header = ["ID", "SpO2", "FC", "Temperatura", "Dolor_Toracico", "Estado", "Prediccion_Triaje", "Regla_XAI"];
+            const lines = [header.join(",")];
+            for (const q of state.queue) {
+              const pred = q.evaluated ? q.prediction : CartEngine.traceSample(state.tree, q.vitals).prediction;
+              const rule = q.evaluated ? q.ruleText : CartEngine.traceSample(state.tree, q.vitals).ruleText;
+              const escapedRule = `"${rule.replace(/"/g, '""')}"`;
+              lines.push([q.id, q.vitals.spo2, q.vitals.fc, q.vitals.temp.toFixed(1), q.vitals.dolor, q.evaluated ? "Evaluado" : "Pendiente", pred, escapedRule].join(","));
+            }
+            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "trio_medical_soft_cola.csv";
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+          // Entrenamiento en vivo e import/export JSON
+          function showTrainFeedback(msg, isError = false) {
+            dom.trainFeedback.textContent = msg;
+            dom.trainFeedback.className = `toast-status${isError ? " is-error" : ""}`;
+            dom.trainFeedback.hidden = false;
+          }
+
+          dom.trainForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const spo2 = Number(dom.trainSpo2.value);
+            const fc = Number(dom.trainFc.value);
+            const temp = Math.round(Number(dom.trainTemp.value) * 10) / 10;
+            const dolor = Number(dom.trainDolor.value);
+            const label = dom.trainLabel.value;
+            const check = DatasetModule.validateDatasetJson([
+              ...state.dataset.slice(0, 3),
+              { id: "NEW", spo2, fc, temp, dolor, label, isUserAdded: true }
+            ]);
+            if (!check.ok) {
+              showTrainFeedback(check.error, true);
+              return;
+            }
+            const newId = `USR-${String(state.dataset.filter((d) => d.isUserAdded).length + 1).padStart(3, "0")}`;
+            state.dataset.push({ id: newId, spo2, fc, temp, dolor, label, isUserAdded: true });
+            showTrainFeedback(`Caso ${newId} agregado (${label}). Árbol reentrenado con ${state.dataset.length} muestras.`);
+            retrainAll(false);
+          });
+
+          dom.btnRestoreDataset.addEventListener("click", () => {
+            state.dataset = DatasetModule.generateBaseDataset(202602);
+            showTrainFeedback("Dataset base determinista de 180 registros restaurado.");
+            retrainAll(true);
+          });
+
+          dom.btnExportJson.addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(state.dataset, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "trio_medical_soft_dataset.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showTrainFeedback(`Dataset exportado (${state.dataset.length} registros).`);
+          });
+
+          dom.importJsonInput.addEventListener("change", async (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = "";
+            if (!file) return;
+            try {
+              const text = await file.text();
+              const parsed = JSON.parse(text);
+              const res = DatasetModule.validateDatasetJson(parsed);
+              if (!res.ok) {
+                showTrainFeedback(res.error, true);
+                return;
+              }
+              state.dataset = res.records;
+              showTrainFeedback(`Importados ${res.records.length} registros válidos. Modelo actualizado.`);
+              retrainAll(true);
+            } catch (err) {
+              showTrainFeedback(`Error al leer JSON: ${err.message}`, true);
+            }
+          });
+
+          // Diálogo Guía G2
+          dom.openGuideBtn.addEventListener("click", () => {
+            if (typeof dom.guideDialog.showModal === "function") {
+              dom.guideDialog.showModal();
+            } else {
+              dom.guideDialog.setAttribute("open", "");
+            }
+          });
+
+          // Inicialización
+          renderPresets();
+          syncInputsFromPatient();
+          retrainAll(true);
+          enqueuePatients(DatasetModule.generateWave(3));
+        }
+
+        return { init };
+      })();
+
+      if (typeof document !== "undefined") {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => AppController.init());
+        } else {
+          AppController.init();
+        }
+      }
+
+      if (typeof globalScope !== "undefined") {
+        globalScope.TrioApp = {
+          CLINICAL_CONFIG,
+          DatasetModule,
+          CartEngine,
+          TreeLayoutEngine,
+          SvgTreeRenderer,
+          AppController
+        };
+      }
+
+      if (typeof module !== "undefined" && module.exports) {
+        module.exports = {
+          CLINICAL_CONFIG,
+          DatasetModule,
+          CartEngine,
+          TreeLayoutEngine,
+          SvgTreeRenderer,
+          AppController
+        };
+      }
+    })(typeof window !== "undefined" ? window : globalThis);
+  </script>
+</body>
+</html>
